@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central Coast California: A Wine Master's Challenge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .modal-content {
+            max-height: 80vh;
+        }
+        .prose-purple a {
+            color: #9333ea;
+        }
+        .prose-purple a:hover {
+            color: #7e22ce;
+        }
+        .timeline-item.selected {
+            background-color: #6b21a8;
+            color: white;
+        }
+        .flashcard-container {
+            perspective: 1000px;
+        }
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+        }
+        .flashcard.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .flashcard-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            border-radius: 0.5rem;
+        }
+        .flashcard-front {
+            background-color: #374151; /* gray-700 */
+        }
+        .flashcard-back {
+            background-color: #4b5563; /* gray-600 */
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+
+    <div id="main-menu" class="min-h-screen flex flex-col items-center justify-center p-4">
+        <h1 class="text-4xl md:text-5xl font-bold text-purple-400 mb-2 text-center">Central Coast California</h1>
+        <h2 class="text-2xl md:text-3xl font-semibold mb-8 text-center">A Wine Master's Challenge</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-4xl mb-8">
+            <button data-module="historian" class="module-btn bg-gray-800 p-6 rounded-lg hover:bg-purple-700 transition-colors duration-300">
+                <h3 class="text-xl font-bold mb-2">The Historian's Scroll</h3>
+                <p class="text-gray-400">Order the key events that shaped the Central Coast.</p>
+            </button>
+            <button data-module="terroir" class="module-btn bg-gray-800 p-6 rounded-lg hover:bg-purple-700 transition-colors duration-300">
+                <h3 class="text-xl font-bold mb-2">The Terroir Architect</h3>
+                <p class="text-gray-400">Master the soils, climate, and geography.</p>
+            </button>
+            <button data-module="ampelographer" class="module-btn bg-gray-800 p-6 rounded-lg hover:bg-purple-700 transition-colors duration-300">
+                <h3 class="text-xl font-bold mb-2">The Ampelographer's Challenge</h3>
+                <p class="text-gray-400">Identify the region's key grape varieties and clones.</p>
+            </button>
+            <button data-module="lawmaker" class="module-btn bg-gray-800 p-6 rounded-lg hover:bg-purple-700 transition-colors duration-300">
+                <h3 class="text-xl font-bold mb-2">The Lawmaker's Desk</h3>
+                <p class="text-gray-400">Navigate the complexities of AVA law and winemaking regulations.</p>
+            </button>
+            <button data-module="gastronome" class="module-btn bg-gray-800 p-6 rounded-lg hover:bg-purple-700 transition-colors duration-300">
+                <h3 class="text-xl font-bold mb-2">The Gastronome's Table</h3>
+                <p class="text-gray-400">Explore classic food pairings and local cuisine.</p>
+            </button>
+            <button data-module="critic" class="module-btn bg-gray-800 p-6 rounded-lg hover:bg-purple-700 transition-colors duration-300">
+                <h3 class="text-xl font-bold mb-2">The Critic's Corner</h3>
+                <p class="text-gray-400">Analyze vintages and iconic producers.</p>
+            </button>
+        </div>
+
+        <div class="w-full max-w-4xl">
+            <button data-module="flashcard" class="module-btn bg-gray-800 p-6 rounded-lg hover:bg-purple-700 transition-colors duration-300 w-full">
+                <h3 class="text-xl font-bold mb-2">Flashcard Study</h3>
+                <p class="text-gray-400">Build your knowledge with targeted review.</p>
+            </button>
+        </div>
+    	
+        <button id="ai-settings-btn" class="mt-8 bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded">
+            ⚙️ AI Settings
+        </button>
+    </div>
+
+    <div id="game-screen" class="hidden min-h-screen flex flex-col items-center justify-center p-4">
+        </div>
+
+    <div id="modal-container" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50 hidden">
+        <div id="modal-content-wrapper" class="bg-gray-800 rounded-lg shadow-xl w-full max-w-2xl modal-content overflow-y-auto">
+            </div>
+    </div>
+
+    <script>
+        // This object contains the questions for the quiz modules
+        const gameData = {
+            historian: {
+                title: "The Historian's Scroll",
+                instructions: "For each of the 5 challenges, arrange the historical events in chronological order from earliest to latest. Tap an event to add it to your timeline, then submit your answer.",
+                questions: [
+                    {
+                        question: "Arrange these foundational events from the Spanish Mission era.",
+                        events: [
+                            { text: "Mission San Luis Obispo de Tolosa is founded, laying agricultural groundwork for the county.", date: 1772 },
+                            { text: "The first non-native vines (Listan Prieto, the 'Mission grape') are brought from Spain via Mexico.", date: 1769 },
+                            { text: "Mission San Miguel Arcángel is founded in what is now the Paso Robles AVA.", date: 1797 },
+                            { text: "Franciscan friars plant over one thousand vines at Mission San Miguel.", date: 1797.5 }, // Slight adjustment for unique sorting
+                            { text: "The Mission grape dominates California's viticulture until the late 19th century.", date: 1880 }, // Represents the end of dominance
+                        ]
+                    },
+                    {
+                        question: "Order the key events of the Post-Prohibition academic and commercial renaissance.",
+                        events: [
+                            { text: "Prohibition is repealed, leaving the American wine industry in ruins.", date: 1933 },
+                            { text: "A pivotal UC Davis report by A.J. Winkler classifies Monterey as Region I/II, attracting investment.", date: 1960 },
+                            { text: "The Sanford & Benedict Vineyard is planted, proving the potential of what would become the Sta. Rita Hills AVA.", date: 1971 },
+                            { text: "The first modern commercial wineries, like Eberle Winery, are founded in San Luis Obispo County.", date: 1970 }, // Represents the decade
+                            { text: "Gary Eberle establishes the first commercial planting of Syrah in California using clones from Chapoutier.", date: 1975 },
+                        ]
+                    },
+                    {
+                        question: "Place the establishment of these early, foundational AVAs in the correct chronological order.",
+                        events: [
+                            { text: "Santa Maria Valley AVA is established, the first in the region.", date: 19810805 },
+                            { text: "Santa Cruz Mountains AVA is established.", date: 19811204 },
+                            { text: "Edna Valley AVA is established.", date: 19820512 },
+                            { text: "Paso Robles AVA is established.", date: 19831004 },
+                            { text: "The overarching Central Coast AVA is established.", date: 19851007 },
+                        ]
+                    },
+                    {
+                        question: "Sequence the major developments of the Rhône Rangers movement and its key figures.",
+                        events: [
+                            { text: "Gary Eberle pioneers Syrah in Paso Robles with cuttings from Hermitage.", date: 1975 },
+                            { text: "'Maverick' winemakers begin meeting informally to share insights on Rhône grapes.", date: 1980 }, // Represents 'early 1980s'
+                            { text: "Wine Spectator features Randall Grahm on its cover, coining the term 'The Rhône Ranger'.", date: 1989 },
+                            { text: "Tablas Creek Vineyard is founded as a partnership between the Haas and Perrin families.", date: 1987 },
+                            { text: "The Rhône Rangers formally organize as a 501(c)(6) non-profit to promote American Rhône wines.", date: 1998 },
+                        ]
+                    },
+                    {
+                        question: "Organize the timeline of these modern, terroir-focused sub-appellations.",
+                        events: [
+                            { text: "Sta. Rita Hills AVA is established, codifying the pioneering work of Sanford & Benedict.", date: 2001 },
+                            { text: "Happy Canyon of Santa Barbara AVA is established for its warmer climate Bordeaux varieties.", date: 2009 },
+                            { text: "Paso Robles AVA is divided into eleven distinct sub-appellation districts.", date: 2014 },
+                            { text: "Los Olivos District AVA is established in Santa Barbara County.", date: 2016 },
+                            { text: "San Luis Obispo (SLO) Coast AVA is established, recognizing its cool coastal terroir.", date: 2022 },
+                        ]
+                    }
+                ]
+            },
+            terroir: {
+                title: "The Terroir Architect",
+                instructions: "Answer 10 multiple-choice questions about the geology, geography, and climate of the Central Coast.",
+                questions: [
+                    { q: "What is the name of the major right-slip fault that bisects the Central Coast, creating distinct geological blocks?", a: "San Andreas Fault", o: ["Hayward Fault", "Garlock Fault", "Calaveras Fault"] },
+                    { q: "The desirable calcareous soils of west Paso Robles and parts of Santa Barbara are derived from which widespread marine sedimentary formation?", a: "Monterey Formation", o: ["Franciscan Complex", "Salinian Block", "Sur Series"] },
+                    { q: "The Santa Cruz Mountains and parts of San Luis Obispo County are formed from what chaotic mixture of sandstone, shale, and metamorphosed volcanic rocks?", a: "Franciscan Complex", o: ["Monterey Formation", "Salinian Block", "Paso Robles Formation"] },
+                    { q: "The granitic and metamorphic basement rock of the Gabilan and Santa Lucia Ranges, located west of the San Andreas Fault, is known as the:", a: "Salinian Block", o: ["Franciscan Complex", "Monterey Formation", "Nacimiento Block"] },
+                    { q: "What unique geological orientation of the Santa Ynez and San Rafael Mountains funnels cool maritime air deep into Santa Barbara County?", a: "East-West (Transverse)", o: ["North-South", "Northwest-Southeast", "Circular"] },
+                    { q: "What topographical feature is a distinct break in the Santa Lucia Range that allows cool ocean breezes into the Paso Robles AVA?", a: "The Templeton Gap", o: ["The Gabilan Pass", "The Cuesta Grade", "The Salinas Funnel"] },
+                    { q: "The extreme diurnal temperature swing in Paso Robles, often 40-50°F, is critical for achieving ripeness while preserving what?", a: "Acidity", o: ["Sugar", "Tannin", "Color"] },
+                    { q: "Vineyards in the Santa Lucia Highlands are planted on elevated terraces overlooking which major agricultural valley?", a: "Salinas Valley", o: ["Santa Maria Valley", "Santa Ynez Valley", "Edna Valley"] },
+                    { q: "According to the Winkler Scale, cool-climate AVAs like Sta. Rita Hills and Edna Valley are classified as which Region?", a: "Region I", o: ["Region II", "Region III", "Region IV"] },
+                    { q: "Paso Robles, with GDD values that can exceed 3,700, can be classified as high as which Winkler Region?", a: "Region IV", o: ["Region I", "Region II", "Region III"] },
+                    { q: "What is a persistent and significant viticultural threat across the Central Coast, especially following wet winters that encourage early budbreak?", a: "Spring Frost", o: ["Drought", "Wildfire Smoke", "Hail"] },
+                    { q: "The 2022 vintage was defined by what climatic event around Labor Day that accelerated sugar accumulation and caused grape dehydration?", a: "A sustained, intense heatwave", o: ["An early frost", "Unseasonal rainfall", "A windstorm"] },
+                    { q: "The 2023 vintage was marked by historic levels of what fungal disease, requiring intensive vineyard management?", a: "Powdery mildew", o: ["Downy mildew", "Botrytis", "Pierce's Disease"] },
+                    { q: "Soils in the westside AVAs of Paso Robles, like Adelaida, have a notably high pH, which helps to preserve what in the grapes?", a: "Acidity", o: ["Aromatics", "Phenolics", "Sugar content"] },
+                    { q: "The 'Chualar Loam' and 'Arroyo Seco Gravelly Loam' are dominant, well-drained soil series in which AVA?", a: "Santa Lucia Highlands", o: ["Paso Robles", "Edna Valley", "Sta. Rita Hills"] },
+                    { q: "What is the parent material for the soils of the Salinian Block, home to Chalone and Mt. Harlan?", a: "Granite and metamorphic rocks (schist, gneiss)", o: ["Marine sedimentary shale", "Volcanic tuff", "Alluvial sand and clay"] },
+                    { q: "The 'Marina series', a deep loamy sand formed in wind-blown deposits, is found on coastal terraces in which AVA?", a: "Santa Maria Valley", o: ["Santa Cruz Mountains", "Paso Robles", "Carmel Valley"] },
+                    { q: "The shallow, rocky, and infertile soils of the Santa Cruz Mountains are derived from which geological feature?", a: "Franciscan Complex", o: ["Monterey Formation", "Salinian Block", "Alluvial Fans"] },
+                    { q: "What is the approximate annual mean precipitation in the Santa Lucia Highlands, making it a relatively dry region?", a: "12 - 14 inches", o: ["18 - 22 inches", "10 - 25 inches", "25 - 30 inches"] },
+                    { q: "Which cool-climate AVA has the highest annual mean precipitation according to the provided data?", a: "Edna Valley", o: ["Santa Maria Valley", "Sta. Rita Hills", "Santa Lucia Highlands"] },
+                    { q: "The 2020 vintage in the Santa Lucia Highlands was impacted by what emerging viticultural risk, leading some producers to declassify red wines?", a: "Wildfire and smoke taint", o: ["Spring frost", "Powdery mildew", "Drought"] },
+                    { q: "The soils of the eastside AVAs of Paso Robles, like the Estrella District, are best described as:", a: "Deep, alluvial sandy loams", o: ["Bedrock-derived calcareous shales", "Shallow, rocky loams", "Dense clay"] },
+                    { q: "The vine mealybug is a primary vector for what grapevine virus, a common concern for pest management?", a: "Grapevine leafroll virus", o: ["Pierce's Disease", "Fanleaf virus", "Red Blotch virus"] },
+                    { q: "The vast Central Coast AVA stretches approximately how many miles along the California coastline?", a: "280 miles", o: ["150 miles", "350 miles", "500 miles"] },
+                    { q: "Which mountain range generally shields Paso Robles from direct marine influence, making the Templeton Gap so important?", a: "Santa Lucia Range", o: ["Santa Ynez Mountains", "Gabilan Range", "San Rafael Mountains"] },
+                    { q: "What is the average diurnal temperature shift in Paso Robles during peak summer?", a: "40 - 50°F", o: ["20 - 30°F", "10 - 20°F", "30 - 35°F"] },
+                    { q: "Which AVA has the lowest Mean July Temperature listed in the climate data?", a: "Santa Lucia Highlands / Edna Valley (tie)", o: ["Sta. Rita Hills", "Santa Maria Valley", "Paso Robles"] },
+                    { q: "What is the primary benefit of the high-elevation (up to 2,700 ft) Monte Bello vineyard site in the Santa Cruz Mountains?", a: "Cool temperatures and unique soils for age-worthy Cabernet", o: ["High rainfall for dry farming", "Protection from coastal fog", "Warmth for ripening late-season varieties"] },
+                    { q: "The geology of the Central Coast is a direct consequence of its position astride which two tectonic plates?", a: "Pacific and North American", o: ["Juan de Fuca and Pacific", "Nazca and South American", "Eurasian and African"] },
+                    { q: "The Monterey Formation, a source of calcareous soils, is composed of sedimentary rock from which epoch?", a: "Miocene", o: ["Pleistocene", "Jurassic", "Cretaceous"] },
+                    { q: "What is the name for the granitic and metamorphic rocks, like schist and gneiss, that are part of the Salinian Block?", a: "Sur Series", o: ["Franciscan Assemblage", "Monterey Group", "Paso Robles Formation"] },
+                    { q: "What is the general pH range for the calcareous soils of westside Paso Robles AVAs?", a: "7.4 to 8.6", o: ["5.5 to 6.5", "6.5 to 7.0", "8.8 to 9.2"] },
+                    { q: "In Santa Barbara County, the east-west oriented valleys act as direct funnels for maritime influence from which ocean?", a: "Pacific Ocean", o: ["Atlantic Ocean", "Gulf of Mexico", "Arctic Ocean"] },
+                    { q: "The Salinas Valley, which is flanked by the Santa Lucia Highlands, is often described as a massive:", a: "Wind tunnel", o: ["Rain shadow", "Thermal inversion zone", "River delta"] },
+                    { q: "The use of shade cloth and modifying row orientation are emerging adaptation strategies for what viticultural risk?", a: "Heat spikes", o: ["Spring frost", "Mildew", "Pests"] },
+                    { q: "What is a key preventative measure for managing botrytis bunch rot in cooler, damper sites?", a: "Open canopy management", o: ["Drip irrigation", "Using wind machines", "Planting on south-facing slopes"] },
+                    { q: "The high clay content in some westside Paso Robles soils provides what benefit?", a: "Good water retention, making dry-farming possible", o: ["Excellent drainage", "Low pH", "High fertility"] },
+                    { q: "What is the 'Lompico series' soil type, found in the Santa Cruz Mountains, formed from?", a: "Weathered sandstone and shale", o: ["Decomposed granite", "Limestone", "Volcanic ash"] },
+                    { q: "The transverse orientation of Santa Barbara's mountains creates a dramatic climatic gradient from the cool Sta. Rita Hills to the much warmer:", a: "Happy Canyon of Santa Barbara AVA", o: ["Santa Maria Valley AVA", "Ballard Canyon AVA", "Los Olivos District AVA"] },
+                    { q: "The east-facing aspect of the Santa Lucia Highlands provides what specific benefit?", a: "Excellent morning sun exposure", o: ["Protection from afternoon sun", "Maximum heat accumulation", "Shelter from wind"] },
+                    { q: "What invasive pest is considered an emerging threat that requires constant vigilance in the region?", a: "Spotted lanternfly", o: ["Glassy-winged sharpshooter", "European grapevine moth", "Phylloxera"] },
+                    { q: "The soils of the Santa Cruz mountains are generally described as:", a: "Shallow, rocky, and infertile", o: ["Deep, fertile, and sandy", "Rich, alluvial, and silty", "Dense, calcareous, and clay-based"] },
+                    { q: "Which AVA has the smallest diurnal temperature shift listed in the climate data?", a: "Edna Valley / Santa Maria Valley (tie)", o: ["Sta. Rita Hills", "Santa Lucia Highlands", "Paso Robles"] },
+                    { q: "What is the primary characteristic of soils derived from the Salinian Block?", a: "Coarse, well-drained, and low in vigor", o: ["Fertile, deep, and water-retentive", "High pH and calcareous", "Shallow, rocky, and volcanic"] },
+                    { q: "The cool, maritime-influenced climate of the Sta. Rita Hills was specifically chosen by its pioneers to produce exceptional:", a: "Pinot Noir and Chardonnay", o: ["Syrah and Grenache", "Cabernet Sauvignon and Merlot", "Zinfandel and Petite Sirah"] },
+                    { q: "What is the primary challenge associated with soils derived from the Franciscan Complex?", a: "They are typically low in fertility", o: ["They have poor drainage", "They have a low pH", "They are too deep and vigorous"] },
+                    { q: "Which AVA is located at high elevation (2,200 ft) on a massive limestone deposit in San Benito County?", a: "Mt. Harlan", o: ["Chalone", "Santa Cruz Mountains", "York Mountain"] },
+                    { q: "Which AVA is most directly in the path of strong, cool winds funneled south from Monterey Bay?", a: "Santa Lucia Highlands", o: ["Paso Robles", "Carmel Valley", "Hames Valley"] },
+                    { q: "What is the main geological reason for the prevalence of calcareous soils in the region?", a: "Tectonic uplift of ancient seabeds", o: ["Volcanic activity", "Glacial deposits", "River erosion"] },
+                    { q: "What mitigation strategy is NOT typically used for spring frost?", a: "Shade cloth", o: ["Wind machines", "Overhead sprinklers", "Site selection"] }
+                ]
+            },
+            ampelographer: {
+                title: "The Ampelographer's Challenge",
+                instructions: "Answer 10 multiple-choice questions about the key grape varieties and clones of the Central Coast. After a correct answer, you may have the option to generate an AI profile.",
+                questions: [
+                    { q: "Over 75% of California Chardonnay traces its lineage back to which foundational 'heritage' clone?", a: "Wente clone", o: ["Mount Eden clone", "Dijon 76", "Calera clone"], subjectType: 'clone', subjectName: 'Wente Clone Chardonnay' },
+                    { q: "The Wente clone is known for producing small clusters with berries of varying sizes, a condition called:", a: "Millerandage", o: ["Coulure", "Veraison", "Shatter"], subjectType: 'clone', subjectName: 'Wente Clone Chardonnay' },
+                    { q: "Which heritage Pinot Noir clone, reportedly from a DRC selection, is famously associated with Calera Wine Company?", a: "Calera clone", o: ["Swan clone", "Mount Eden clone", "Pommard clone"], subjectType: 'clone', subjectName: 'Calera Clone Pinot Noir' },
+                    { q: "Which foundational Syrah clone in California originated from Chapoutier cuttings and was first planted by Gary Eberle?", a: "Estrella clone", o: ["Alban clone", "ENTAV 174", "Durrell clone"], subjectType: 'clone', subjectName: 'Estrella Clone Syrah' },
+                    { q: "Which Paso Robles winery undertook the monumental task of importing certified clones of all 13 authorized Châteauneuf-du-Pape varieties?", a: "Tablas Creek Vineyard", o: ["Saxum Vineyards", "Booker Vineyard", "Eberle Winery"], subjectType: 'producer', subjectName: 'Tablas Creek Vineyard' },
+                    { q: "DNA analysis has confirmed that Zinfandel is genetically identical to which Croatian variety?", a: "Tribidrag", o: ["Plavac Mali", "Crljenak Kaštelanski", "Babić"], subjectType: 'grape', subjectName: 'Zinfandel' },
+                    { q: "Which of these is NOT a classic region for world-class, cool-climate Pinot Noir in the Central Coast?", a: "Paso Robles Estrella District", o: ["Sta. Rita Hills", "Santa Lucia Highlands", "Santa Cruz Mountains"], subjectType: 'place', subjectName: 'Central Coast Pinot Noir' },
+                    { q: "Paso Robles is considered the epicenter of which American wine movement?", a: "The Rhône Rangers", o: ["The New California Wine", "In Pursuit of Balance", "The Garagistes"], subjectType: 'place', subjectName: 'Paso Robles' },
+                    { q: "Which white grape variety has found a successful home in the cool, maritime SLO Coast AVA?", a: "Albariño", o: ["Viognier", "Marsanne", "Chenin Blanc"], subjectType: 'grape', subjectName: 'SLO Coast Albariño' },
+                    { q: "What is the most common vine training system for premium wine production in the Central Coast?", a: "Vertical Shoot Positioning (VSP)", o: ["Head-trained (Gobelet)", "Lyre system", "Geneva Double Curtain"], subjectType: 'viticulture', subjectName: 'Vertical Shoot Positioning' },
+                    { q: "The 'Swan' and 'Mount Eden' selections are examples of what type of Pinot Noir clones?", a: "Heritage or 'suitcase' clones", o: ["Dijon clones", "Swiss clones", "German clones"], subjectType: 'clone', subjectName: 'Heritage Pinot Noir Clones' },
+                    { q: "Which grape was originally planted by Spanish missionaries for sacramental wine and became known as the Mission grape?", a: "Listan Prieto", o: ["Tempranillo", "Grenache", "Carignan"], subjectType: 'grape', subjectName: 'Mission Grape' },
+                    { q: "The characteristic aromatic profile of the Wente Chardonnay selections often includes apple, citrus, and what distinctive note?", a: "Floral or muscat-like note", o: ["Black pepper", "Smoked meat", "Graphite"], subjectType: 'wine_style', subjectName: 'Wente Clone Chardonnay' },
+                    { q: "Which of these is a widely planted 'heritage' Pinot Noir clone known for producing structured wines with dark fruit and earthy notes?", a: "Pommard clone", o: ["Wädenswil 2A", "Dijon 115", "Dijon 777"], subjectType: 'clone', subjectName: 'Pommard Clone Pinot Noir' },
+                    { q: "Heat-loving Rhône varieties like Syrah, Grenache, and Mourvèdre excel in which AVA?", a: "Paso Robles", o: ["Edna Valley", "Sta. Rita Hills", "Santa Lucia Highlands"], subjectType: 'place', subjectName: 'Paso Robles Rhône Varietals' },
+                    { q: "Which institution's Foundation Plant Services (FPS) has been instrumental in cleaning and distributing key clonal material?", a: "UC Davis", o: ["Cal Poly San Luis Obispo", "Fresno State University", "Cornell University"], subjectType: 'place', subjectName: 'UC Davis Foundation Plant Services' },
+                    { q: "The Benito Dusi Ranch in Paso Robles, planted in the 1920s, is a famous vineyard for which heritage grape?", a: "Zinfandel", o: ["Carignan", "Petite Sirah", "Alicante Bouschet"], subjectType: 'place', subjectName: 'Benito Dusi Ranch Zinfandel' },
+                    { q: "Which grape provides bright red fruit and spice in many classic Paso Robles Rhône-style blends?", a: "Grenache", o: ["Syrah", "Mourvèdre", "Counoise"], subjectType: 'grape', subjectName: 'Grenache' },
+                    { q: "What organization, in collaboration with UC Davis, has been crucial in preserving clonal material from pre-1930s Zinfandel vineyards?", a: "Zinfandel Advocates & Producers (ZAP)", o: ["The Rhône Rangers", "Wine Institute", "American Vineyard Foundation"], subjectType: 'viticulture', subjectName: 'Heritage Zinfandel Project' },
+                    { q: "The traditional training system for many old-vine Zinfandel and Grenache vineyards is:", a: "Head-training (Gobelet)", o: ["Vertical Shoot Positioning (VSP)", "Scott Henry", "Smart-Dyson"], subjectType: 'viticulture', subjectName: 'Head-Training' },
+                    { q: "Which grape contributes structure, tannin, and gamey, earthy notes to Rhône-style blends?", a: "Mourvèdre", o: ["Grenache", "Cinsault", "Counoise"], subjectType: 'grape', subjectName: 'Mourvèdre' },
+                    { q: "Classic Central Coast Pinot Noir is often characterized by a balance of ripe New World fruit and what Old World characteristic?", a: "Structure and savoriness", o: ["High alcohol", "Sweetness", "Low acidity"], subjectType: 'wine_style', subjectName: 'Central Coast Pinot Noir' },
+                    { q: "In which AVA would you most likely find successful plantings of Cabernet Sauvignon and other Bordeaux varieties?", a: "Happy Canyon of Santa Barbara", o: ["Sta. Rita Hills", "Edna Valley", "Arroyo Grande Valley"], subjectType: 'place', subjectName: 'Happy Canyon of Santa Barbara' },
+                    { q: "What is the most common and necessary form of irrigation used in the Central Coast?", a: "Drip irrigation", o: ["Flood irrigation", "Overhead sprinklers", "Dry-farming"], subjectType: 'viticulture', subjectName: 'Drip Irrigation' },
+                    { q: "The SIP Certified program is a rigorous third-party certification for what practice?", a: "Sustainable viticulture", o: ["Organic farming", "Biodynamic farming", "Dry-farming"], subjectType: 'viticulture', subjectName: 'SIP Certified' },
+                    { q: "Which Santa Barbara County winery was the first to be certified biodynamic?", a: "Beckmen Vineyards", o: ["Sanford Winery", "Stolpman Vineyards", "Jonata"], subjectType: 'producer', subjectName: 'Beckmen Vineyards' },
+                    { q: "Which variety is NOT one of the 'big three' core varietals that built the Central Coast's modern reputation?", a: "Zinfandel", o: ["Chardonnay", "Pinot Noir", "Syrah"], subjectType: 'grape', subjectName: 'Central Coast' },
+                    { q: "The 'Dijon clones' of Pinot Noir and Chardonnay (e.g., 115, 667, 76, 95) were imported from where?", a: "Burgundy, France", o: ["Champagne, France", "Clare Valley, Australia", "Willamette Valley, Oregon"], subjectType: 'clone', subjectName: 'Dijon Clones' },
+                    { q: "The signature organoleptic profile for Central Coast Syrah often includes blackberry, black pepper, and what savory note?", a: "Smoked meat / olive", o: ["Strawberry / raspberry", "Lemon / lime", "Tropical fruit / melon"], subjectType: 'wine_style', subjectName: 'Central Coast Syrah' },
+                    { q: "Which two counties are the primary focus for high-quality Chardonnay in the Central Coast?", a: "Monterey and Santa Barbara", o: ["San Luis Obispo and San Benito", "Santa Cruz and Alameda", "Contra Costa and Santa Clara"], subjectType: 'place', subjectName: 'Central Coast Chardonnay' },
+                    { q: "While dry-farming is not the norm, it is most successfully practiced in which area?", a: "West side of Paso Robles", o: ["Santa Lucia Highlands", "Edna Valley", "Sta. Rita Hills"], subjectType: 'viticulture', subjectName: 'Dry-Farming' },
+                    { q: "Which grape variety is genetically identical to Italy's Primitivo?", a: "Zinfandel", o: ["Sangiovese", "Nebbiolo", "Barbera"], subjectType: 'grape', subjectName: 'Zinfandel' },
+                    { q: "The 'Wädenswil' selection of Pinot Noir, imported from Switzerland, is valued for adding what complexity to blends?", a: "Spicy, aromatic notes", o: ["Deep color", "High tannins", "Rich fruit"], subjectType: 'clone', subjectName: 'Wädenswil Clone Pinot Noir' },
+                    { q: "In Paso Robles alone, approximately how many different grape varieties are grown?", a: "Over 60", o: ["Around 20", "Less than 10", "Over 100"], subjectType: 'place', subjectName: 'Paso Robles' },
+                    { q: "What is the primary reason Chardonnay excels in the Santa Lucia Highlands and Santa Maria Valley?", a: "A long, cool growing season moderated by fog and wind", o: ["High heat summation for full ripeness", "Calcareous soils to reduce vigor", "Protection from all maritime influence"], subjectType: 'viticulture', subjectName: 'Central Coast Chardonnay' },
+                    { q: "Which white Rhône variety, often blended or co-fermented, did Tablas Creek help popularize?", a: "Roussanne", o: ["Sauvignon Blanc", "Chenin Blanc", "Albariño"], subjectType: 'grape', subjectName: 'Roussanne' },
+                    { q: "Which of these is NOT a Bordeaux variety planted in the Central Coast?", a: "Syrah", o: ["Cabernet Sauvignon", "Merlot", "Petit Verdot"], subjectType: 'grape', subjectName: 'Bordeaux Varietals' },
+                    { q: "The 'Old Wente' clone is a registered selection at UC Davis FPS, also known as:", a: "FPS 02A", o: ["FPS 04", "Dijon 76", "Pommard 04"], subjectType: 'clone', subjectName: 'Wente Clone Chardonnay' },
+                    { q: "The aromatic profile for Zinfandel is often described as having flavors of brambly raspberry, blackberry, and what characteristic spice note?", a: "Black pepper", o: ["Cinnamon", "Clove", "Anise"], subjectType: 'wine_style', subjectName: 'Zinfandel' },
+                    { q: "Which grape variety is exceptionally sensitive to its environment and thrives only in the coolest Central Coast AVAs?", a: "Pinot Noir", o: ["Zinfandel", "Cabernet Sauvignon", "Mourvèdre"], subjectType: 'grape', subjectName: 'Pinot Noir' },
+                    { q: "The first commercial planting of Syrah by Gary Eberle used material from which famed Hermitage producer?", a: "Chapoutier", o: ["Jaboulet", "Chave", "Guigal"], subjectType: 'producer', subjectName: 'Chapoutier' },
+                    { q: "The Sanford & Benedict Vineyard provided the cuttings for many subsequent plantings of Pinot Noir and which other grape?", a: "Chardonnay", o: ["Syrah", "Sauvignon Blanc", "Viognier"], subjectType: 'grape', subjectName: 'Chardonnay' },
+                    { q: "Which white variety thrives in areas with moderate marine influence, but not the absolute coldest sites?", a: "Sauvignon Blanc", o: ["Chardonnay", "Riesling", "Albariño"], subjectType: 'grape', subjectName: 'Sauvignon Blanc' },
+                    { q: "How are viticultural practices like planting density and pruning methods determined in the Central Coast?", a: "By the producer's stylistic goals", o: ["By strict AVA laws", "By county-wide mandates", "By federal regulations"], subjectType: 'viticulture', subjectName: 'Central Coast Viticulture' },
+                    { q: "Which two grapes are the premier red and white varieties of the Central Coast, achieving world-class status?", a: "Pinot Noir and Chardonnay", o: ["Zinfandel and Sauvignon Blanc", "Syrah and Viognier", "Cabernet Sauvignon and Chenin Blanc"], subjectType: 'grape', subjectName: 'Central Coast' },
+                    { q: "What is the primary quality advantage of millerandage in grapes like Chardonnay?", a: "It results in wines of greater concentration and complexity", o: ["It increases yields", "It prevents fungal disease", "It lowers alcohol levels"], subjectType: 'viticulture', subjectName: 'Millerandage' },
+                    { q: "The 'Dijon clones' of Pinot Noir were selected for specific traits like disease resistance and what else?", a: "Cluster morphology", o: ["High yields", "Drought tolerance", "Heat resistance"], subjectType: 'clone', subjectName: 'Dijon Clones' },
+                    { q: "In which county is the historic 'Mount Eden' clone of Pinot Noir located?", a: "Santa Cruz County", o: ["Monterey County", "San Luis Obispo County", "Santa Barbara County"], subjectType: 'clone', subjectName: 'Mount Eden Clone' },
+                    { q: "The Central Coast is home to some of California's oldest vineyards of which grape variety?", a: "Zinfandel", o: ["Pinot Noir", "Cabernet Sauvignon", "Syrah"], subjectType: 'grape', subjectName: 'Zinfandel' },
+                    { q: "Which of these is NOT an Italian grape variety grown in the Central Coast?", a: "Tempranillo", o: ["Sangiovese", "Nebbiolo", "Barbera"], subjectType: 'grape', subjectName: 'Italian Varietals' }
+                ]
+            },
+            lawmaker: {
+                title: "The Lawmaker's Desk",
+                instructions: "Answer 10 multiple-choice questions about the AVA laws and winemaking regulations of the Central Coast.",
+                questions: [
+                    { q: "To label a wine with an AVA (e.g., 'Sta. Rita Hills'), what is the minimum percentage of grapes that must be grown within that AVA?", a: "85%", o: ["75%", "95%", "100%"] },
+                    { q: "To label a wine with a county name (e.g., 'San Luis Obispo County'), what is the minimum percentage of grapes that must be grown in that county?", a: "75%", o: ["85%", "95%", "100%"] },
+                    { q: "For a wine labeled with a single grape variety (e.g., 'Pinot Noir'), what is the minimum percentage of that grape required by federal law?", a: "75%", o: ["85%", "90%", "100%"] },
+                    { q: "For an AVA-designated wine to bear a vintage date, what is the minimum percentage of grapes that must be from that year?", a: "95%", o: ["85%", "90%", "100%"] },
+                    { q: "Which term is legally defined to mean the winery grew 100% of the grapes on land it owns or controls within the labeled AVA?", a: "Estate Bottled", o: ["Vintner's Reserve", "Grown, Produced, and Bottled", "Single Vineyard"] },
+                    { q: "What does the 'Conjunctive Labeling' law in Monterey County require?", a: "Labels with a sub-AVA must also state 'Monterey County'", o: ["All wines must state the grape variety", "All wines must state the vintage date", "Producers can only use grapes from one AVA"] },
+                    { q: "In Santa Barbara County, winery production capacity is linked by ordinance to what?", a: "The amount of on-site vineyard acreage", o: ["The number of employees", "The size of the tasting room", "The winery's total revenue"] },
+                    { q: "The practice of chaptalization (adding sugar to must) in the Central Coast is:", a: "Virtually nonexistent and generally unnecessary", o: ["Common for white wines", "Required in cool vintages", "Legal up to 2% potential alcohol"] },
+                    { q: "The practice of acidification (adding tartaric acid) in the Central Coast is:", a: "A common and important tool, especially in warmer AVAs", o: ["Strictly illegal", "Only permitted for red wines", "Frowned upon and rarely used"] },
+                    { q: "Which federal body establishes and defines American Viticultural Areas (AVAs)?", a: "The TTB (Alcohol and Tobacco Tax and Trade Bureau)", o: ["The FDA (Food and Drug Administration)", "The USDA (Department of Agriculture)", "The ATF (Bureau of Alcohol, Tobacco, and Firearms)"] },
+                    { q: "The US AVA system, unlike many European systems, does NOT mandate which of the following?", a: "Maximum yields", o: ["Geographic origin", "Labeling percentages", "Grape-growing boundaries"] },
+                    { q: "The Santa Barbara County Wine Preserve, effective in 2025, establishes a Business Improvement District (BID) that assesses a 1% fee on what?", a: "Direct-to-consumer retail sales", o: ["Total grape tonnage harvested", "Wholesale wine sales", "Tasting room visitor fees"] },
+                    { q: "Which of these is NOT a requirement for a wine to be labeled 'Estate Bottled'?", a: "The grapes must be certified organic", o: ["The winery must be located in the labeled AVA", "The winery must own or control the vineyards", "The wine must be crushed, fermented, and bottled on-site"] },
+                    { q: "If a wine uses a county appellation, what is the minimum vintage percentage required?", a: "85%", o: ["95%", "75%", "100%"] },
+                    { q: "What is the primary focus of the US AVA system?", a: "Geographic truth-in-labeling", o: ["Guaranteed quality levels", "Mandated wine styles", "Minimum pricing"] },
+                    { q: "The freedom from prescriptive production methods has fostered what kind of culture in the Central Coast?", a: "A winemaker-driven culture of innovation", o: ["A rigid adherence to traditional styles", "A focus on high-volume production", "A system based on vineyard classification"] },
+                    { q: "The technique of co-fermenting a small amount of Viognier with Syrah is a traditional practice from which French region?", a: "Northern Rhône", o: ["Southern Rhône", "Bordeaux", "Burgundy"] },
+                    { q: "The Central Coast AVA was established in what year?", a: "1985", o: ["1981", "1992", "2001"] },
+                    { q: "In Paso Robles, the art of the Rhône-style blend is paramount, allowing winemakers to create what?", a: "Unique, proprietary cuvées", o: ["Wines that adhere to strict blending percentages", "Only single-varietal wines", "Wines that must be 100% Syrah"] },
+                    { q: "The Santa Barbara County Air Pollution Control District regulates what type of emissions from wineries?", a: "Ethanol", o: ["Carbon dioxide", "Sulfur dioxide", "Nitrogen oxides"] },
+                    { q: "The TTB is the successor to which agency that originally established the AVA system?", a: "The ATF (Bureau of Alcohol, Tobacco and Firearms)", o: ["The Bureau of Prohibition", "The Department of the Treasury", "The Department of Commerce"] },
+                    { q: "For a wine labeled with a single variety, the entirety of that qualifying percentage must be grown where?", a: "In the labeled appellation of origin", o: ["Anywhere in the same state", "Anywhere in the same county", "In any AVA"] },
+                    { q: "Paso Robles was divided into how many distinct sub-appellation districts in 2014?", a: "Eleven", o: ["Seven", "Nine", "Thirteen"] },
+                    { q: "Whole-cluster fermentation, which includes the stems, is widely used for Pinot Noir and which other variety?", a: "Syrah", o: ["Zinfandel", "Chardonnay", "Cabernet Sauvignon"] },
+                    { q: "What is the primary benefit of including stems in a fermentation?", a: "It adds unique tannins, savory complexity, and structure", o: ["It increases the fruitiness of the wine", "It lowers the alcohol content", "It clarifies the wine naturally"] },
+                    { q: "The lack of rigid rules in the Central Coast means that the appellation name is more a guarantee of origin than of what?", a: "A specific style", o: ["A minimum quality level", "An aging requirement", "A specific grape variety"] },
+                    { q: "Which of these AVAs is shared between Santa Barbara and San Luis Obispo counties?", a: "Santa Maria Valley", o: ["Sta. Rita Hills", "Paso Robles", "Edna Valley"] },
+                    { q: "The Gabilan Mountains AVA is shared between which two counties?", a: "Monterey and San Benito", o: ["San Luis Obispo and Monterey", "Santa Barbara and San Benito", "Santa Cruz and Santa Clara"] },
+                    { q: "Due to the lack of stylistic rules, what often becomes the most reliable indicator of a wine's character and quality?", a: "The producer's name", o: ["The AVA name", "The price", "The alcohol percentage"] },
+                    { q: "The US legal framework for AVAs is outlined in which part of the Code of Federal Regulations?", a: "27 CFR Part 9", o: ["21 CFR Part 11", "40 CFR Part 60", "29 CFR Part 1910"] },
+                    { q: "Can a winery in Napa Valley make a wine from Sta. Rita Hills grapes and label it 'Sta. Rita Hills'?", a: "Yes, as long as the wine is finished in California.", o: ["No, the wine must be finished in the AVA itself.", "No, the wine must be finished in the same county.", "Yes, with no restrictions."] },
+                    { q: "The funds from the Santa Barbara County Wine Preserve BID are used for what purpose?", a: "Collective marketing and promotion of the region", o: ["Vineyard pest research", "Water conservation projects", "Purchasing agricultural easements"] },
+                    { q: "Which AVA was the first to be established in the Central Coast region?", a: "Santa Maria Valley", o: ["Santa Cruz Mountains", "Paso Robles", "Edna Valley"] },
+                    { q: "Which AVA in San Luis Obispo county is NOT part of the larger Paso Robles AVA?", a: "Edna Valley", o: ["Adelaida District", "Templeton Gap District", "Willow Creek District"] },
+                    { q: "The 'terroir-transparent' winemaking approach often involves fermentation with what type of yeasts?", a: "Indigenous yeasts", o: ["Cultured commercial yeasts", "Genetically modified yeasts", "A blend of multiple commercial yeasts"] },
+                    { q: "The 'Modern Power and Purity' approach, often seen in Paso Robles, typically involves what step to achieve a purer fruit expression?", a: "Destemming the fruit", o: ["Using 100% whole clusters", "Fermenting at very low temperatures", "Minimal extraction"] },
+                    { q: "What is the primary acid used for acidification in winemaking?", a: "Tartaric acid", o: ["Malic acid", "Citric acid", "Lactic acid"] },
+                    { q: "Which of these is NOT a legally defined AVA in Santa Barbara County?", a: "Santa Ynez Highlands", o: ["Sta. Rita Hills", "Ballard Canyon", "Happy Canyon of Santa Barbara"] },
+                    { q: "The Monterey Conjunctive Labeling law has an exemption if the label already uses which larger AVA designation?", a: "Monterey AVA", o: ["Central Coast AVA", "Salinas Valley AVA", "California"] },
+                    { q: "The Santa Clara Valley AVA is located within which county?", a: "Santa Clara County", o: ["Santa Cruz County", "San Mateo County", "Monterey County"] },
+                    { q: "To qualify for the Rhône Rangers' endorsement, a wine must contain a minimum of what percentage of the 22 traditional Rhône varieties?", a: "75%", o: ["85%", "51%", "100%"] },
+                    { q: "In the Central Coast, there is no rigid 'traditionalist vs. modernist' schism like in which European region?", a: "Piedmont or Rioja", o: ["Bordeaux or Burgundy", "Mosel or Champagne", "Tuscany or Douro"] },
+                    { q: "Which of the following is an example of a nested AVA?", a: "Sta. Rita Hills within Santa Ynez Valley", o: ["Paso Robles within San Luis Obispo County", "Monterey within Central Coast", "California within USA"] },
+                    { q: "The use of new American oak is most associated with which winemaking approach in the Central Coast?", a: "Modern Power and Purity", o: ["Terroir-Transparent", "Minimal Intervention", "Traditional Burgundian"] },
+                    { q: "Co-fermenting Viognier is believed to help stabilize what in Syrah?", a: "Color", o: ["Tannin", "Acidity", "Alcohol"] },
+                    { q: "Which of these is NOT one of the eleven sub-districts of Paso Robles?", a: "York Mountain", o: ["San Miguel District", "Adelaida District", "Templeton Gap District"] },
+                    { q: "What is the most recently established AVA listed in the provided data?", a: "Gabilan Mountains", o: ["San Luis Obispo (SLO) Coast", "Alisos Canyon", "Los Olivos District"] },
+                    { q: "The 'Los Olivos District' AVA is nested within which larger AVA?", a: "Santa Ynez Valley", o: ["Santa Maria Valley", "Paso Robles", "Arroyo Grande Valley"] },
+                    { q: "Which of these is NOT a legally allowable viticultural practice in the Central Coast?", a: "Chaptalization", o: ["Acidification", "Irrigation", "Whole-cluster fermentation"] },
+                    { q: "The TTB regulations for wine labeling are primarily concerned with ensuring the accuracy of the wine's origin and what else?", a: "Composition", o: ["Quality", "Price", "Taste Profile"] }
+                ]
+            },
+            gastronome: {
+                title: "The Gastronome's Table",
+                instructions: "Answer 10 multiple-choice questions about the cuisine, ingredients, and classic pairings of the Central Coast. After a correct answer, you may have the option to generate an AI explanation.",
+                questions: [
+                    { q: "What is the signature cut of meat for Santa Maria-Style Barbecue?", a: "Tri-tip", o: ["Brisket", "Ribeye", "Pork Shoulder"], subjectType: 'dish', subjectName: 'Santa Maria-Style Barbecue' },
+                    { q: "The traditional fuel source for Santa Maria-Style Barbecue is native coast live oak, locally known as:", a: "Red oak", o: ["Mesquite", "Hickory", "White oak"], subjectType: 'ingredient', subjectName: 'Red Oak' },
+                    { q: "What small, pink bean, indigenous to the Santa Maria Valley, is an essential side dish for the region's barbecue?", a: "Pinquito beans", o: ["Pinto beans", "Black beans", "Kidney beans"], subjectType: 'ingredient', subjectName: 'Pinquito Beans' },
+                    { q: "A robust, smoky tri-tip is a classic pairing for which bold red wine from the Central Coast?", a: "Local Syrah or Zinfandel", o: ["Sta. Rita Hills Pinot Noir", "Edna Valley Chardonnay", "SLO Coast Albariño"], subjectType: 'wine_pairing', subjectName: 'Tri-Tip and Syrah/Zinfandel' },
+                    { q: "Which hearty fish stew, with roots in Italian-American fishing communities, is a regional classic in Monterey?", a: "Cioppino", o: ["Bouillabaisse", "Gumbo", "Clam Chowder"], subjectType: 'dish', subjectName: 'Cioppino' },
+                    { q: "The crisp, high-acid white wines of the Central Coast, like Sauvignon Blanc or Albariño, are an ideal match for what?", a: "Fresh Monterey Bay seafood", o: ["Santa Maria-Style Barbecue", "Rich cheese dishes", "Spicy sausages"], subjectType: 'wine_pairing', subjectName: 'Seafood and Sauvignon Blanc' },
+                    { q: "Santa Barbara is particularly famous for which sweet, delicate local seafood delicacy prized by chefs?", a: "Spot prawns", o: ["Abalone", "Sea urchin", "Spiny lobster"], subjectType: 'ingredient', subjectName: 'Santa Barbara Spot Prawns' },
+                    { q: "Which world-famous salad dressing was created at a dude ranch in the Santa Ynez Valley in the 1950s?", a: "Hidden Valley Ranch", o: ["Caesar", "Thousand Island", "Green Goddess"], subjectType: 'dish', subjectName: 'Ranch Dressing' },
+                    { q: "The Paso Robles Distillery Trail showcases artisans crafting spirits like brandy, often distilled from what local byproduct?", a: "Local wine grapes or saignée", o: ["Barley and corn", "Agave", "Sugar cane"], subjectType: 'beverage', subjectName: 'Paso Robles Craft Spirits' },
+                    { q: "Firestone Walker Brewing Company, a pioneer of the West Coast IPA style, is located in which city?", a: "Paso Robles", o: ["San Luis Obispo", "Santa Barbara", "Monterey"], subjectType: 'beverage', subjectName: 'Firestone Walker Brewing Company' },
+                    { q: "The Santa Maria Valley Chamber of Commerce obtained a copyright for what in 1978?", a: "The official menu for Santa Maria-style barbecue", o: ["The term 'tri-tip'", "The pinquito bean variety", "The design of the barbecue pit"], subjectType: 'gastronomy', subjectName: 'Santa Maria-Style Barbecue' },
+                    { q: "What is the quintessential dish found along Monterey's Fisherman's Wharf, often served in a distinctive vessel?", a: "Clam Chowder in a Sourdough Bread Bowl", o: ["Fish and Chips", "Grilled Calamari", "Ceviche"], subjectType: 'dish', subjectName: 'Clam Chowder in a Sourdough Bowl' },
+                    { q: "The Santa Maria Valley is a leading producer of which fruit?", a: "Strawberries", o: ["Avocados", "Apples", "Oranges"], subjectType: 'ingredient', subjectName: 'Santa Maria Strawberries' },
+                    { q: "Which city is the historical origin of Monterey Jack cheese?", a: "Monterey", o: ["San Luis Obispo", "Paso Robles", "Santa Cruz"], subjectType: 'ingredient', subjectName: 'Monterey Jack Cheese' },
+                    { q: "Re:Find Distillery was founded on the sustainable principle of distilling what?", a: "Saignée (free-run juice) from local wineries", o: ["Surplus bread from local bakeries", "Whey from local cheesemakers", "Culled local produce"], subjectType: 'beverage', subjectName: 'Re:Find Distillery' },
+                    { q: "Central Coast Brewing, operating since 1998, is a highly respected brewery located in which city?", a: "San Luis Obispo", o: ["Paso Robles", "Santa Maria", "Buellton"], subjectType: 'beverage', subjectName: 'Central Coast Brewing' },
+                    { q: "What are 'sand dabs,' a local seafood specialty of Monterey Bay?", a: "A local flatfish", o: ["A type of clam", "A small squid", "A variety of shrimp"], subjectType: 'ingredient', subjectName: 'Sand Dabs' },
+                    { q: "The original Santa Maria barbecues were hosted by 'rancheros' for their 'vaqueros' after what event?", a: "Cattle roundups", o: ["Harvest festivals", "Religious holidays", "Barn raisings"], subjectType: 'gastronomy', subjectName: 'Santa Maria-Style Barbecue' },
+                    { q: "Which of these is NOT a traditional accompaniment for Santa Maria-style barbecue?", a: "Coleslaw", o: ["Pinquito beans", "Fresh salsa", "Grilled garlic bread"], subjectType: 'dish', subjectName: 'Santa Maria-Style Barbecue' },
+                    { q: "The simple dry rub for tri-tip consists of salt, black pepper, and what other key ingredient?", a: "Garlic salt", o: ["Paprika", "Chili powder", "Onion powder"], subjectType: 'ingredient', subjectName: 'Tri-Tip Rub' },
+                    { q: "Cioppino is typically a tomato-based stew simmered with wine, garlic, and what else?", a: "A mix of the day's catch (fish, clams, crab, etc.)", o: ["Beef and vegetables", "Sausage and chicken", "Only shellfish"], subjectType: 'dish', subjectName: 'Cioppino' },
+                    { q: "Stepladder Creamery and Central Coast Creamery are examples of what growing industry in the region?", a: "Artisan cheesemaking", o: ["Olive oil production", "Craft brewing", "Cider making"], subjectType: 'gastronomy', subjectName: 'Artisan Cheesemaking' },
+                    { q: "Figueroa Mountain Brewery is a well-known craft brewery in which county?", a: "Santa Barbara County", o: ["San Luis Obispo County", "Monterey County", "Santa Cruz County"], subjectType: 'beverage', subjectName: 'Figueroa Mountain Brewery' },
+                    { q: "What does the term 'saignée' refer to in winemaking?", a: "Free-run juice bled off from a red wine fermentation", o: ["The process of filtering wine", "The addition of sugar to must", "The skins and seeds left after pressing"], subjectType: 'ingredient', subjectName: 'Saignée' },
+                    { q: "The cool, nutrient-rich waters of what body of water provide the bounty of seafood for Monterey's cuisine?", a: "The Pacific Ocean and Monterey Bay", o: ["The Gulf of California", "The San Francisco Bay", "The Santa Barbara Channel"], subjectType: 'place', subjectName: 'Monterey Bay' },
+                    { q: "What is the main flavor contribution of red oak to Santa Maria-style barbecue?", a: "A distinctive smoky and savory flavor", o: ["A sweet, fruity flavor", "A spicy, peppery flavor", "A mild, almost neutral flavor"], subjectType: 'ingredient', subjectName: 'Red Oak' },
+                    { q: "The pairing of a high-acid local white wine with rich clam chowder is an example of which pairing principle?", a: "Contrast (acidity cutting through richness)", o: ["Complement (matching flavors)", "Aromatic echo", "Sweetness balancing spice"], subjectType: 'wine_pairing', subjectName: 'Chowder and White Wine' },
+                    { q: "Which of these is a key craft distillery located in the Tin City complex of Paso Robles?", a: "KROBĀR Craft Distillery", o: ["St. George Spirits", "Charbay Distillery", "Cutler's Artisan Spirits"], subjectType: 'beverage', subjectName: 'KROBĀR Craft Distillery' },
+                    { q: "What is the best type of wine to pair with the delicate, fresh flavors of grilled Monterey Bay seafood?", a: "Crisp, unoaked, high-acid white wines", o: ["Full-bodied, oaked Chardonnay", "Powerful Paso Robles red blends", "Sweet dessert wines"], subjectType: 'wine_pairing', subjectName: 'Seafood and White Wine' },
+                    { q: "The 'vaqueros' of the 19th-century ranchos were the equivalent of what American figure?", a: "Cowboys", o: ["Farmers", "Fishermen", "Miners"], subjectType: 'gastronomy', subjectName: 'Vaqueros' },
+                    { q: "What other major agricultural product is the region around Castroville, in Monterey County, famous for?", a: "Artichokes", o: ["Lettuce", "Garlic", "Asparagus"], subjectType: 'ingredient', subjectName: 'Artichokes' },
+                    { q: "The complete gastronomic identity of the Central Coast is described as a synergy between the land, food, and what?", a: "Beverages", o: ["Culture", "History", "Economy"], subjectType: 'gastronomy', subjectName: 'Central Coast Gastronomy' },
+                    { q: "What type of bread is traditionally used for the garlic bread with Santa Maria BBQ and for chowder bowls in Monterey?", a: "French or Sourdough bread", o: ["Rye bread", "Cornbread", "Whole wheat bread"], subjectType: 'ingredient', subjectName: 'Sourdough Bread' },
+                    { q: "Which of these is NOT a primary ingredient in a classic Cioppino?", a: "Potatoes", o: ["Tomatoes", "Fish/Shellfish", "Wine"], subjectType: 'dish', subjectName: 'Cioppino' },
+                    { q: "What city is home to a dense and highly respected brewing scene, including Central Coast Brewing?", a: "San Luis Obispo", o: ["Santa Barbara", "Paso Robles", "Monterey"], subjectType: 'place', subjectName: 'San Luis Obispo' },
+                    { q: "Which spirit is NOT commonly produced by the distilleries on the Paso Robles Distillery Trail?", a: "Tequila", o: ["Brandy/Grappa", "Whiskey", "Gin"], subjectType: 'beverage', subjectName: 'Paso Robles Craft Spirits' },
+                    { q: "What is the defining characteristic of a 'West Coast IPA' style, pioneered by breweries like Firestone Walker?", a: "High hop bitterness and aroma", o: ["A malty, sweet profile", "A dark, roasted character", "A sour, funky flavor"], subjectType: 'beverage', subjectName: 'West Coast IPA' },
+                    { q: "The saline minerality of a coastal Chardonnay is said to mirror the fresh brine of what local food?", a: "Oysters from the Pacific", o: ["Santa Maria tri-tip", "Artisan cheese", "Fresh strawberries"], subjectType: 'wine_pairing', subjectName: 'Chardonnay and Oysters' },
+                    { q: "Who was Steve Henson?", a: "The creator of Hidden Valley Ranch dressing", o: ["A pioneer of Santa Maria barbecue", "The founder of Firestone Walker", "A famous Monterey fisherman"], subjectType: 'gastronomy', subjectName: 'Steve Henson' },
+                    { q: "What is the primary industry of the Central Coast, which provides the foundation for its cuisine?", a: "Agriculture and fishing", o: ["Tourism", "Technology", "Manufacturing"], subjectType: 'gastronomy', subjectName: 'Central Coast Economy' },
+                    { q: "Which of these is a key town in the Santa Ynez Valley, known for its food and wine scene?", a: "Los Olivos", o: ["Cambria", "Carmel-by-the-Sea", "Big Sur"], subjectType: 'place', subjectName: 'Los Olivos' },
+                    { q: "Which two major cities anchor the northern and southern ends of the Central Coast wine region?", a: "San Francisco and Santa Barbara", o: ["Los Angeles and San Diego", "Sacramento and Fresno", "Oakland and Bakersfield"], subjectType: 'place', subjectName: 'Central Coast' },
+                    { q: "A meal of grilled tri-tip, pinquito beans, and salsa, paired with a local Syrah, represents a complete 'taste of place' from where?", a: "Santa Maria Valley", o: ["Monterey", "Paso Robles", "Edna Valley"], subjectType: 'gastronomy', subjectName: 'Santa Maria Valley' },
+                    { q: "What is the defining feature of pinquito beans?", a: "A small, pink bean with a firm texture and rich flavor", o: ["A large, white bean that becomes very soft when cooked", "A black bean used for spicy dishes", "A green bean served fresh"], subjectType: 'ingredient', subjectName: 'Pinquito Beans' },
+                    { q: "The original Santa Maria barbecue was cooked over what?", a: "Earthen pits filled with hot coals", o: ["Gas grills", "Smoker ovens", "Iron grates"], subjectType: 'dish', subjectName: 'Santa Maria-Style Barbecue' },
+                    { q: "The Central Coast's craft beverage culture is described as being:", a: "Thriving and innovative", o: ["Stagnant and traditional", "Dominated by large corporations", "Focused only on wine"], subjectType: 'gastronomy', subjectName: 'Central Coast Craft Beverages' },
+                    { q: "What is a key difference between Santa Maria-style barbecue and other American barbecue traditions like Texas or Carolina style?", a: "It's grilled over coals rather than slow-smoked, and uses a dry rub instead of a sauce", o: ["It primarily uses pork instead of beef", "It is always served with a sweet, tomato-based sauce", "It is cooked very quickly over high heat"], subjectType: 'dish', subjectName: 'Santa Maria-Style Barbecue' },
+                    { q: "An unoaked Chardonnay from Monterey County would be an ideal pairing for what dish?", a: "Grilled sand dabs with lemon", o: ["Spicy sausage pizza", "A rich beef stew", "Dark chocolate cake"], subjectType: 'wine_pairing', subjectName: 'Chardonnay and Fish' },
+                    { q: "What Central Coast city name is synonymous with both a county and a historic mission?", a: "San Luis Obispo", o: ["Santa Barbara", "Monterey", "San Miguel"], subjectType: 'place', subjectName: 'San Luis Obispo' },
+                    { q: "Which of these is NOT a key ingredient in the local cuisine of the Monterey Bay area?", a: "Pinquito beans", o: ["Calamari (squid)", "Dungeness crab", "Sand dabs"], subjectType: 'ingredient', subjectName: 'Monterey Bay Cuisine' }
+                ]
+            },
+            critic: {
+                title: "The Critic's Corner",
+                instructions: "Answer 10 multiple-choice questions about the vintages, producers, and market context of the Central Coast. After a correct answer, you may have the option to generate an AI tasting note.",
+                questions: [
+                    { q: "Which producer is considered the pinnacle of the modern, powerful, Rhône-style blend in Paso Robles?", a: "Saxum Vineyards", o: ["Tablas Creek Vineyard", "Eberle Winery", "J. Lohr Vineyards & Wines"], subjectType: 'producer', subjectName: 'Saxum Vineyards' },
+                    { q: "Which producer is the benchmark for traditional, Châteauneuf-du-Pape-inspired viticulture and winemaking in Paso Robles?", a: "Tablas Creek Vineyard", o: ["Sine Qua Non", "Booker Vineyard", "Alban Vineyards"], subjectType: 'producer', subjectName: 'Tablas Creek Vineyard' },
+                    { q: "Which enigmatic producer's Rhône-style wines, often labeled under the broad Central Coast AVA, command some of the highest prices for any American wine?", a: "Sine Qua Non", o: ["Calera Wine Company", "Ridge Vineyards", "Sanford Winery"], subjectType: 'producer', subjectName: 'Sine Qua Non' },
+                    { q: "Which producer's 'Monte Bello' is one of America's most iconic and long-lived Cabernet Sauvignon-based wines from the Santa Cruz Mountains?", a: "Ridge Vineyards", o: ["Mount Eden Vineyards", "Calera Wine Company", "Pisoni Vineyards"], subjectType: 'producer', subjectName: 'Ridge Monte Bello' },
+                    { q: "Which producer, founded by Josh Jensen on a limestone deposit, is a benchmark for American Pinot Noir?", a: "Calera Wine Company", o: ["Sanford Winery", "Pisoni Vineyards", "Mount Eden Vineyards"], subjectType: 'producer', subjectName: 'Calera Wine Company' },
+                    { q: "Which recent vintage is described as 'stellar,' producing wines with great energy, balance, depth, and excellent structure for aging?", a: "2021", o: ["2022", "2020", "2023"], subjectType: 'vintage', subjectName: '2021 Central Coast Vintage' },
+                    { q: "How is the 2022 vintage generally characterized, due to a severe heatwave?", a: "Hot, dry, and early, producing concentrated but variable wines", o: ["Cool, wet, and late, producing elegant, high-acid wines", "A perfectly balanced, classic vintage", "A fire-impacted vintage with widespread smoke taint"], subjectType: 'vintage', subjectName: '2022 Central Coast Vintage' },
+                    { q: "The 2020 vintage was complicated by what widespread issue, leading many producers to not release red wines?", a: "Wildfires and smoke taint", o: ["Severe frost", "Historic mildew pressure", "Drought"], subjectType: 'vintage', subjectName: '2020 Central Coast Vintage' },
+                    { q: "Which of these is considered a 'Value Champion' known for widely available and reliable Cabernet Sauvignon and Chardonnay?", a: "J. Lohr Vineyards & Wines", o: ["Sine Qua Non", "Saxum Vineyards", "Calera Wine Company"], subjectType: 'producer', subjectName: 'J. Lohr Vineyards & Wines' },
+                    { q: "Which 'Rising Star', founded by a former Sine Qua Non assistant winemaker, produces powerful Syrah and Grenache-based blends?", a: "Andremily", o: ["Tyler Winery", "Booker Vineyard", "Tolosa Winery"], subjectType: 'producer', subjectName: 'Andremily' },
+                    { q: "Which 'Iconic/Benchmark' estate is known for its pioneering role in the Sta. Rita Hills and its historic Sanford & Benedict Vineyard?", a: "Sanford Winery", o: ["Bien Nacido Estate", "Alban Vineyards", "Tablas Creek Vineyard"], subjectType: 'producer', subjectName: 'Sanford Winery' },
+                    { q: "Which historic estate in the Santa Cruz Mountains produces exceptional, age-worthy Chardonnay and Pinot Noir from high-elevation vineyards?", a: "Mount Eden Vineyards", o: ["Ridge Vineyards", "Calera Wine Company", "Pisoni Vineyards"], subjectType: 'producer', subjectName: 'Mount Eden Vineyards' },
+                    { q: "Which vintage is described as a 'classic, cool-climate vintage' producing elegant, perfumed, and beautifully balanced wines with great aging potential?", a: "2019", o: ["2017", "2015", "2022"], subjectType: 'vintage', subjectName: '2019 Central Coast Vintage' },
+                    { q: "Which 'Rising Star' specializes in cool-climate Chardonnay and Pinot Noir from the Sta. Rita Hills and is known for an elegant, terroir-driven style?", a: "Tyler Winery", o: ["Andremily", "Booker Vineyard", "Saxum Vineyards"], subjectType: 'producer', subjectName: 'Tyler Winery' },
+                    { q: "The 'grand cru' vineyard of the Santa Maria Valley, whose grapes are sought by top producers across California, is:", a: "Bien Nacido Estate", o: ["Sanford & Benedict Vineyard", "James Berry Vineyard", "Monte Bello Vineyard"], subjectType: 'place', subjectName: 'Bien Nacido Vineyard' },
+                    { q: "How is the 2023 vintage characterized?", a: "Cool, wet, and late with significant mildew pressure", o: ["Hot, dry, and powerful", "Balanced, long, and cool", "A perfect, classic vintage"], subjectType: 'vintage', subjectName: '2023 Central Coast Vintage' },
+                    { q: "Which Paso Robles 'Rising Star' produces rich, textural Rhône-style wines from the Willow Creek District and is now under the same ownership as Saxum?", a: "Booker Vineyard", o: ["Tablas Creek Vineyard", "Eberle Winery", "Andremily"], subjectType: 'producer', subjectName: 'Booker Vineyard' },
+                    { q: "Which vintage was very challenging, cool, and wet, where the best wines are elegant and high-acid but some struggled with ripeness?", a: "2011", o: ["2012", "2013", "2010"], subjectType: 'vintage', subjectName: '2011 Central Coast Vintage' },
+                    { q: "Which Edna Valley producer is a benchmark for high-quality, sustainably-farmed Pinot Noir and Chardonnay that often represents great value?", a: "Tolosa Winery", o: ["Alban Vineyards", "J. Lohr Vineyards & Wines", "Eberle Winery"], subjectType: 'producer', subjectName: 'Tolosa Winery' },
+                    { q: "Which 'Iconic' producer from the Santa Lucia Highlands has a celebrated 'cult' status for its estate Pinot Noir?", a: "Pisoni Vineyards", o: ["Calera Wine Company", "Ridge Vineyards", "Sanford Winery"], subjectType: 'producer', subjectName: 'Pisoni Vineyards' },
+                    { q: "How is the 2018 vintage generally described?", a: "A moderate, even growing season with superb balance", o: ["A hot and early vintage with powerful wines", "A very cool and late vintage with lean wines", "A low-yielding, extremely ripe vintage"], subjectType: 'vintage', subjectName: '2018 Central Coast Vintage' },
+                    { q: "Which producer was an early champion of Viognier and Syrah in the Edna Valley?", a: "Alban Vineyards", o: ["Tolosa Winery", "Tablas Creek Vineyard", "Qupé Wine Cellars"], subjectType: 'producer', subjectName: 'Alban Vineyards' },
+                    { q: "Which vintage was marked by a severe spring frost that reduced yields, leading to variable quality?", a: "2008", o: ["2007", "2009", "2010"], subjectType: 'vintage', subjectName: '2008 Central Coast Vintage' },
+                    { q: "The Central Coast's basis for prestige is described as a hybrid model based on revered land and what else?", a: "The vision and skill of an iconic producer", o: ["A government classification system", "Historical château rankings", "High prices at auction"], subjectType: 'critic', subjectName: 'Central Coast Prestige' },
+                    { q: "Which producer is the most famous example of a terroir-driven quest, spending two years searching for limestone soils for Pinot Noir?", a: "Josh Jensen of Calera", o: ["Manfred Krankl of Sine Qua Non", "Justin Smith of Saxum", "Richard Sanford of Sanford"], subjectType: 'producer', subjectName: 'Josh Jensen' },
+                    { q: "Which of these is a classic, long, and cool growing season that resulted in elegant, aromatic, and age-worthy wines?", a: "2005", o: ["2004", "2007", "2009"], subjectType: 'vintage', subjectName: '2005 Central Coast Vintage' },
+                    { q: "Which Paso Robles pioneer is known for consistent quality with Cabernet Sauvignon and Syrah and founded one of the region's first modern wineries?", a: "Eberle Winery", o: ["Tablas Creek Vineyard", "Saxum Vineyards", "Booker Vineyard"], subjectType: 'producer', subjectName: 'Eberle Winery' },
+                    { q: "Sine Qua Non represents the apex of which model of prestige?", a: "The producer-as-brand model", o: ["The terroir-based model", "The vineyard classification model", "The cooperative model"], subjectType: 'producer', subjectName: 'Sine Qua Non' },
+                    { q: "Which was a warm, consistent vintage that produced ripe, powerful, and well-structured wines across the board?", a: "2007", o: ["2008", "2011", "2010"], subjectType: 'vintage', subjectName: '2007 Central Coast Vintage' },
+                    { q: "Justin Smith of Saxum is widely credited with revolutionizing winemaking and setting a new benchmark for quality in which region?", a: "Paso Robles", o: ["Sta. Rita Hills", "Santa Cruz Mountains", "Santa Lucia Highlands"], subjectType: 'producer', subjectName: 'Justin Smith of Saxum' },
+                    { q: "Which vintage, a third year of drought, produced ripe, fruit-forward wines with soft structures?", a: "2014", o: ["2016", "2018", "2019"], subjectType: 'vintage', subjectName: '2014 Central Coast Vintage' },
+                    { q: "Which was a cool, late-ripening vintage that produced beautifully balanced and age-worthy wines with savory complexity, similar to 2019?", a: "2010", o: ["2009", "2012", "2013"], subjectType: 'vintage', subjectName: '2010 Central Coast Vintage' },
+                    { q: "The James Berry Vineyard is famously associated with which iconic producer?", a: "Saxum Vineyards", o: ["Tablas Creek Vineyard", "Sine Qua Non", "Ridge Vineyards"], subjectType: 'place', subjectName: 'James Berry Vineyard' },
+                    { q: "Which was a very warm and dry year with very low yields, producing concentrated but overtly ripe wines?", a: "2015", o: ["2016", "2018", "2021"], subjectType: 'vintage', subjectName: '2015 Central Coast Vintage' },
+                    { q: "Who were the two pioneers who planted the first vineyard in what would become the Sta. Rita Hills AVA?", a: "Richard Sanford & Michael Benedict", o: ["Wente and Mirassou", "Josh Jensen and Paul Draper", "Manfred Krankl and Justin Smith"], subjectType: 'producer', subjectName: 'Richard Sanford & Michael Benedict' },
+                    { q: "Which was a generous and well-balanced vintage that produced fruit-forward, accessible wines?", a: "2012", o: ["2011", "2015", "2020"], subjectType: 'vintage', subjectName: '2012 Central Coast Vintage' },
+                    { q: "The critical consensus is that the Central Coast is not a monolithic entity but a collection of what?", a: "World-class micro-regions", o: ["A single, uniform terroir", "A region secondary to Napa Valley", "A bulk wine production area"], subjectType: 'critic', subjectName: 'Central Coast' },
+                    { q: "Which was a 'return to classicism' vintage, producing fresh, structured, terroir-driven wines?", a: "2016", o: ["2015", "2017", "2014"], subjectType: 'vintage', subjectName: '2016 Central Coast Vintage' },
+                    { q: "Which producer's prestige is tied to an artistic vision with unique cuvée names and labels that change every vintage?", a: "Sine Qua Non", o: ["Ridge Vineyards", "Tablas Creek Vineyard", "Calera Wine Company"], subjectType: 'producer', subjectName: 'Sine Qua Non' },
+                    { q: "The 1962 Monte Bello from Ridge Vineyards was a landmark wine that established a benchmark for what?", a: "Age-worthy, terroir-driven Cabernet Sauvignon", o: ["Light, early-drinking Pinot Noir", "Rich, buttery Chardonnay", "Powerful, fruit-forward Zinfandel"], subjectType: 'wine_style', subjectName: 'Ridge Monte Bello' },
+                    { q: "The proximity to which body of water makes the Central Coast highly susceptible to vintage variation?", a: "The Pacific Ocean", o: ["The San Francisco Bay", "The Monterey Bay", "The Santa Barbara Channel"], subjectType: 'place', subjectName: 'Central Coast' },
+                    { q: "Which vintage was hot and early, with a major heatwave, producing powerful but sometimes less finessed wines?", a: "2017", o: ["2018", "2019", "2016"], subjectType: 'vintage', subjectName: '2017 Central Coast Vintage' },
+                    { q: "Which two producers are listed as the 'Iconic/Benchmark' estates for Paso Robles?", a: "Saxum Vineyards and Tablas Creek Vineyard", o: ["Sine Qua Non and Sanford Winery", "Ridge Vineyards and Mount Eden", "Calera and Pisoni"], subjectType: 'producer', subjectName: 'Paso Robles' },
+                    { q: "Which vintage produced ripe and full-flavored Chardonnays, particularly good for Rhône varieties in Paso Robles?", a: "2013", o: ["2011", "2010", "2018"], subjectType: 'vintage', subjectName: '2013 Central Coast Vintage' },
+                    { q: "According to Antonio Galloni of Vinous, which county is 'one of the most exciting and dynamic regions in the world'?", a: "Santa Barbara County", o: ["San Luis Obispo County", "Monterey County", "Santa Cruz County"], subjectType: 'place', subjectName: 'Santa Barbara County' },
+                    { q: "Which of these is NOT considered an 'Iconic/Benchmark' estate?", a: "J. Lohr Vineyards & Wines", o: ["Ridge Vineyards", "Calera Wine Company", "Sine Qua Non"], subjectType: 'producer', subjectName: 'J. Lohr Vineyards & Wines' },
+                    { q: "The 'classic' status of the Central Coast is derived from its ability to produce benchmark examples across what?", a: "A wide spectrum of styles", o: ["A single, monolithic identity", "Only Burgundian varieties", "Only Rhône varieties"], subjectType: 'critic', subjectName: 'Central Coast' },
+                    { q: "The wines from Calera's individual parcels—Selleck, Reed, and Jensen—emphasize what concept?", a: "Their distinct characters, in the Burgundian tradition", o: ["A consistent blend across all sites", "The winemaker's signature style", "A focus on high yields"], subjectType: 'producer', subjectName: 'Calera Wine Company' },
+                    { q: "Which producer is NOT classified as a 'Rising Star'?", a: "Sanford Winery", o: ["Andremily", "Booker Vineyard", "Tyler Winery"], subjectType: 'producer', subjectName: 'Sanford Winery' },
+                    { q: "Which vintage was warm and ripe, producing fleshy and generous wines, though less structured than 2010?", a: "2009", o: ["2008", "2011", "2018"], subjectType: 'vintage', subjectName: '2009 Central Coast Vintage' }
+                ]
+            },
+        };
+
+        // This new object contains comprehensive flashcard data, separate from the quiz questions
+        const flashcardData = {
+            historian: [
+                { q: "In what year was Mission San Luis Obispo de Tolosa founded by Father Junípero Serra?", a: "1772" },
+                { q: "In what year was Mission San Miguel Arcángel founded?", a: "1797" },
+                { q: "What was the first non-native grape variety planted in the Central Coast by Spanish missionaries?", a: "Listan Prieto (the 'Mission grape')" },
+                { q: "What was the primary purpose for the initial vineyard plantings by the Spanish Missions?", a: "To produce sacramental wine for communion." },
+                { q: "When was the American wine industry devastated by Prohibition?", a: "Repealed in 1933, but the effects lasted for decades." },
+                { q: "What pivotal 1960 report from UC Davis classified Monterey's climate, sparking modern investment?", a: "The Winkler Report (by A.J. Winkler)" },
+                { q: "Which two established families began developing significant commercial vineyards in Monterey in the 1960s?", a: "Wente and Mirassou" },
+                { q: "In what year was the pioneering Sanford & Benedict Vineyard planted?", a: "1971" },
+                { q: "The Sanford & Benedict Vineyard proved the potential for world-class Pinot Noir and Chardonnay in what future AVA?", a: "Sta. Rita Hills AVA" },
+                { q: "Who was a key pioneer of Syrah in Paso Robles, establishing the first commercial planting in 1975?", a: "Gary Eberle" },
+                { q: "When did the Bureau of Alcohol, Tobacco and Firearms (ATF) establish the AVA system?", a: "The early 1980s" },
+                { q: "What were the first two AVAs established in the Central Coast in 1981?", a: "Santa Maria Valley and Santa Cruz Mountains" },
+                { q: "In what year was the overarching Central Coast AVA established?", a: "1985" },
+                { q: "In what year was the Paso Robles AVA divided into eleven sub-appellations?", a: "2014" },
+                { q: "Who was the charismatic frontman of the 'Rhône Rangers' movement, featured on a 1989 Wine Spectator cover?", a: "Randall Grahm (of Bonny Doon Vineyard)" },
+                { q: "Which winery, a partnership with the Perrin family of Château de Beaucastel, profoundly elevated American Rhône wines?", a: "Tablas Creek Vineyard" },
+                { q: "Who spent two years searching California for limestone-rich soils for his winery, Calera?", a: "Josh Jensen" },
+                { q: "The modern era of which iconic Santa Cruz Mountains winery began in 1959 when three Stanford scientists purchased the property?", a: "Ridge Vineyards" },
+                { q: "Who is the founder of Sine Qua Non, representing the apex of the producer-as-brand model?", a: "Manfred Krankl" },
+                { q: "Who is the second-generation grape grower widely credited with revolutionizing winemaking in Paso Robles with his winery, Saxum?", a: "Justin Smith" },
+                { q: "What is the name of the mission that stands as the historical starting point for viticulture in Paso Robles?", a: "Mission San Miguel Arcángel" },
+                { q: "What iconic cultural landmark, the grand estate of William Randolph Hearst, is located within the SLO Coast AVA?", a: "Hearst Castle" },
+                { q: "In what year was the Santa Lucia Highlands AVA established?", a: "1992" },
+                { q: "In what year was the Sta. Rita Hills AVA established?", a: "2001" },
+                { q: "The Rhône Rangers formally organized as a non-profit in what year?", a: "1998" },
+                { q: "Which two counties did the Santa Maria Valley AVA originally span upon its establishment?", a: "Santa Barbara and San Luis Obispo" },
+                { q: "In what year was the San Luis Obispo (SLO) Coast AVA established?", a: "2022" },
+                { q: "The high-elevation (2,200 ft) vineyards of Calera are located near what mountain in San Benito County?", a: "Mt. Harlan" },
+                { q: "The 1962 Monte Bello was a landmark wine that established a benchmark for which grape variety?", a: "Cabernet Sauvignon" },
+                { q: "The rediscovery of the Central Coast in the 1960s and 70s was heavily influenced by the academic rigor of which university?", a: "University of California, Davis" }
+            ],
+            terroir: [
+                { q: "What is the primary geological feature that defines the Central Coast's geology?", a: "The San Andreas Fault system, marking the boundary of the Pacific and North American tectonic plates." },
+                { q: "What is the Monterey Formation?", a: "A widespread marine sedimentary rock formation from the Miocene epoch, and a critical source of desirable calcareous soils." },
+                { q: "What is the Franciscan Complex?", a: "A chaotic assemblage of rocks (sandstone, shale, chert, greenstone) that forms the basement material for much of the coastal ranges like the Santa Cruz Mountains." },
+                { q: "What is the Salinian Block?", a: "A distinct crustal block of granitic and metamorphic rock west of the San Andreas Fault, forming the parent material for the Gabilan and Santa Lucia Ranges." },
+                { q: "What does 'calcareous' soil mean?", a: "Soil that is rich in calcium carbonate, often from decomposed limestone or seashells, which provides excellent drainage and high pH." },
+                { q: "What is the key soil difference between the westside and eastside AVAs of Paso Robles?", a: "Westside soils are primarily bedrock-derived, calcareous, and clay-based, while eastside soils are more alluvial and sandy." },
+                { q: "What are the Transverse Ranges?", a: "The east-west oriented Santa Ynez and San Rafael Mountains in Santa Barbara County, which funnel cool ocean air far inland." },
+                { q: "What is the Templeton Gap?", a: "A distinct break in the Santa Lucia mountain range that allows cool Pacific breezes to flow into the Paso Robles AVA." },
+                { q: "What is a diurnal shift, and why is it important in Paso Robles?", a: "It's the difference between daytime high and nighttime low temperatures. The large shifts (40-50°F) in Paso Robles allow grapes to ripen fully while preserving natural acidity." },
+                { q: "Where are the vineyards of the Santa Lucia Highlands located?", a: "On a series of elevated terraces (a 'bench') on the eastern slopes of the Santa Lucia Mountains, overlooking the Salinas Valley." },
+                { q: "What is the Winkler Region classification for cool-climate AVAs like Sta. Rita Hills and Edna Valley?", a: "Region I" },
+                { q: "What is the primary viticultural risk in the spring across the Central Coast?", a: "Frost, especially in low-lying areas after wet winters." },
+                { q: "What was the defining climatic challenge of the 2022 vintage?", a: "A severe, sustained heat spike around Labor Day." },
+                { q: "What was the defining viticultural challenge of the 2023 vintage?", a: "Historic levels of powdery mildew pressure." },
+                { q: "What emerging risk impacted the 2020 vintage in the Santa Lucia Highlands?", a: "Wildfire and the potential for smoke taint in wines." },
+                { q: "What are the parent rocks of the Salinian Block?", a: "Granite and metamorphic rocks like schist and gneiss from the Sur Series." },
+                { q: "What is the typical pH of soils in the westside AVAs of Paso Robles?", a: "High, from 7.4 to 8.6, which helps preserve grape acidity." },
+                { q: "What is the dominant soil series in the Santa Lucia Highlands?", a: "Well-drained sandy loams with low fertility, such as Chualar Loam and Arroyo Seco Gravelly Loam." },
+                { q: "What is the 'Marina series' soil type found in the Santa Maria Valley?", a: "A deep, excessively drained loamy sand formed in old eolian (wind-blown) deposits." },
+                { q: "What effect do the shallow, infertile soils of the Santa Cruz Mountains have on grapevines?", a: "They naturally limit yields, which contributes to the intensity and structure of the wines." },
+                { q: "What is the approximate range of Growing Degree Days (GDD) for the Paso Robles AVA?", a: "3,000 - 3,700+" },
+                { q: "Which AVA has the coolest Mean July Temperature listed in the provided data?", a: "Santa Lucia Highlands and Edna Valley (64.0°F)" },
+                { q: "Which AVA has the largest diurnal temperature shift?", a: "Paso Robles (40-50°F)" },
+                { q: "What are common mitigation strategies for spring frost?", a: "The use of wind machines and overhead sprinklers." },
+                { q: "What are potential adaptation strategies for late-season heatwaves?", a: "Modifying row orientation, using shade cloth, and selecting heat-tolerant clones and rootstocks." },
+                { q: "What is the vine mealybug a vector for?", a: "Grapevine leafroll virus." },
+                { q: "What geological feature creates the dramatic climate gradient across the Santa Ynez Valley?", a: "The east-west orientation of the Transverse Ranges." },
+                { q: "What is the primary moderating influence on the entire Central Coast region?", a: "The Pacific Ocean." },
+                { q: "What is the parent material for the Lompico soil series in the Santa Cruz Mountains?", a: "Weathered sandstone and shale." },
+                { q: "Why is the Salinas Valley often compared to a 'massive wind tunnel'?", a: "It funnels strong, cool winds south from Monterey Bay, directly impacting the Santa Lucia Highlands." }
+            ],
+            ampelographer: [
+                { q: "What is the 'Wente clone'?", a: "A heritage selection of Chardonnay, brought to California by the Wente family, known for producing small, concentrated berries (millerandage)." },
+                { q: "What is millerandage?", a: "A condition of poor fruit set, also known as 'hen and chicken,' where a grape cluster contains berries of various sizes. This leads to wines of great concentration." },
+                { q: "What are the 'Dijon clones'?", a: "A series of certified Pinot Noir and Chardonnay clones (e.g., 115, 667, 777 for Pinot; 76, 95 for Chardonnay) imported from Burgundy, France." },
+                { q: "What are 'heritage' or 'suitcase' clones?", a: "Grapevine selections from historic California vineyards, often with undocumented lineage tracing back to Europe (e.g., Swan, Mount Eden, Calera clones of Pinot Noir)." },
+                { q: "What is the 'Estrella clone' of Syrah?", a: "A foundational Syrah selection in California, originating from Chapoutier cuttings and first planted commercially by Gary Eberle in Paso Robles." },
+                { q: "Which winery is most responsible for the clonal diversity of Rhône varieties in the U.S.?", a: "Tablas Creek Vineyard, which imported certified clones of all 13 authorized Châteauneuf-du-Pape varieties." },
+                { q: "What is Zinfandel's European genetic identity?", a: "It is identical to the Croatian variety Tribidrag and Italy's Primitivo." },
+                { q: "What is the benchmark region for cool-climate Pinot Noir in Santa Barbara County?", a: "The Sta. Rita Hills AVA." },
+                { q: "What is the most common vine training system for premium varieties in the Central Coast?", a: "Vertical Shoot Positioning (VSP)." },
+                { q: "What is the traditional vine training system for old-vine Zinfandel and Grenache?", a: "Head-training (or Gobelet)." },
+                { q: "What is the 'SIP Certified' program?", a: "A rigorous third-party certification program for Sustainability in Practice, with a strong presence in San Luis Obispo and Santa Barbara counties." },
+                { q: "What is the original grape of the Central Coast, planted by Spanish Missionaries?", a: "Listan Prieto, which became known as the Mission grape." },
+                { q: "What is the typical organoleptic profile of Central Coast Syrah?", a: "Full-bodied with notes of blackberry, blueberry, smoked meat, black pepper, and olive." },
+                { q: "What grape provides bright red fruit and spice to Paso Robles Rhône blends?", a: "Grenache." },
+                { q: "What grape provides structure, tannin, and gamy, earthy notes to Rhône blends?", a: "Mourvèdre." },
+                { q: "Which white grape has found a successful home in the cool SLO Coast AVA?", a: "Albariño." },
+                { q: "Which Bordeaux varieties are widely planted in warmer AVAs like Paso Robles and Happy Canyon?", a: "Cabernet Sauvignon, Merlot, Cabernet Franc, Petit Verdot, and Malbec." },
+                { q: "What is the most common method of irrigation in the Central Coast?", a: "Drip irrigation." },
+                { q: "Where is dry-farming most likely to be successful?", a: "On the west side of Paso Robles, due to soils with higher clay content and better water retention." },
+                { q: "The 'Pommard clone' is a widely planted heritage selection of which grape variety?", a: "Pinot Noir." },
+                { q: "Which institution's Foundation Plant Services (FPS) is a key resource for certified, clean plant material?", a: "The University of California, Davis (UC Davis)." },
+                { q: "Which Santa Barbara County winery was the first to be certified biodynamic?", a: "Beckmen Vineyards." },
+                { q: "What is the typical flavor profile of a Central Coast Zinfandel?", a: "Rich and bold, with flavors of brambly raspberry, blackberry, spicy black pepper, and a jammy core." },
+                { q: "What are the two premier grape varieties of the Central Coast?", a: "Pinot Noir and Chardonnay." },
+                { q: "Which historic ranch in Paso Robles has Zinfandel vines that were planted in the 1920s?", a: "The Benito Dusi Ranch." },
+                { q: "What organization, along with UC Davis, runs the Heritage Zinfandel Project?", a: "Zinfandel Advocates & Producers (ZAP)." },
+                { q: "In which AVA would you expect to find world-class Chardonnay?", a: "Santa Lucia Highlands, Santa Maria Valley, or Sta. Rita Hills." },
+                { q: "Which Wente clone selection is also known as FPS 02A?", a: "The 'Old Wente' clone." },
+                { q: "What does the Wädenswil clone (e.g., 2A) contribute to Pinot Noir blends?", a: "Spicy, aromatic complexity." },
+                { q: "Who was the first person to establish a commercial Syrah planting in California?", a: "Gary Eberle, in Paso Robles in 1975." }
+            ],
+            lawmaker: [
+                { q: "What is the primary legal designation for wine origin in the United States?", a: "American Viticultural Area (AVA)." },
+                { q: "Which federal agency establishes and regulates AVAs?", a: "The Alcohol and Tobacco Tax and Trade Bureau (TTB)." },
+                { q: "What is the minimum percentage of grapes required to be from an AVA for the wine to be labeled with that AVA name?", a: "85%" },
+                { q: "What is the minimum percentage of grapes required from a county to use the county name on the label?", a: "75%" },
+                { q: "For a single varietal wine (e.g., 'Pinot Noir'), what is the minimum percentage of that variety required?", a: "75%" },
+                { q: "For an AVA-labeled wine, what is the minimum percentage of grapes that must be from the stated vintage year?", a: "95%" },
+                { q: "What are the legal requirements for a wine to be labeled 'Estate Bottled'?", a: "The winery must be in the AVA, own or control 100% of the grapes from within the AVA, and crush, ferment, finish, age, and bottle the wine on its premises." },
+                { q: "What is 'Conjunctive Labeling' in Monterey County?", a: "A state law requiring that any wine label with a sub-AVA from Monterey County must also state 'Monterey County' on the label." },
+                { q: "In Santa Barbara County, winery production capacity is tied by local ordinance to what?", a: "On-site vineyard acreage." },
+                { q: "Is chaptalization (adding sugar to must) legal or common in the Central Coast?", a: "No, it is virtually nonexistent and generally unnecessary due to ample sunshine." },
+                { q: "Is acidification (adding tartaric acid) legal or common in the Central Coast?", a: "Yes, it is a common and important tool for ensuring balance, especially in warmer AVAs or vintages." },
+                { q: "What is 'whole-cluster fermentation'?", a: "The practice of including whole grape clusters, including stems, in the fermenter. It is widely used for Pinot Noir and Syrah." },
+                { q: "What is 'co-fermentation' in the context of Syrah?", a: "The traditional Northern Rhône technique of fermenting a small percentage of the white grape Viognier along with the red Syrah grapes." },
+                { q: "Unlike in Europe, the US AVA system does NOT legally mandate what?", a: "Viticultural practices such as planting density, pruning methods, or maximum yields." },
+                { q: "The TTB's regulations for wine are outlined in which section of the Code of Federal Regulations?", a: "27 CFR Part 9." },
+                { q: "What is the Santa Barbara County Wine Preserve?", a: "A Business Improvement District (BID) that assesses a 1% fee on direct-to-consumer sales to fund regional marketing." },
+                { q: "Which two AVAs were the first to be established in the Central Coast region in 1981?", a: "Santa Maria Valley and Santa Cruz Mountains." },
+                { q: "In what year was the overarching Central Coast AVA established?", a: "1985." },
+                { q: "In what year was the Paso Robles AVA subdivided into 11 districts?", a: "2014." },
+                { q: "The lack of strict production rules in the Central Coast has made what the most reliable indicator of a wine's style and quality?", a: "The producer's name and reputation." },
+                { q: "What is the purpose of co-fermenting Viognier with Syrah?", a: "It adds aromatic lift (apricot, violet) and is believed to help stabilize the color of the Syrah." },
+                { q: "The 'terroir-transparent' winemaking philosophy emphasizes what?", a: "Minimal intervention, use of indigenous yeasts, and aging in neutral or low-percentage new oak to express the vineyard site." },
+                { q: "The 'modern power and purity' winemaking approach often involves what techniques?", a: "Destemming fruit, more intensive extraction, and use of a higher percentage of new oak barrels." },
+                { q: "The Santa Barbara County Air Pollution Control District regulates what type of emissions from wineries?", a: "Ethanol." },
+                { q: "To qualify for the Rhône Rangers' endorsement, a wine must be made from a minimum of 75% of how many approved varieties?", a: "Twenty-two." },
+                { q: "The Gabilan Mountains AVA is shared by which two counties?", a: "Monterey and San Benito." },
+                { q: "The Santa Maria Valley AVA is shared by which two counties?", a: "Santa Barbara and San Luis Obispo." },
+                { q: "What is the primary legal difference between using a county appellation and an AVA appellation?", a: "The minimum grape percentage required (75% for county, 85% for AVA)." },
+                { q: "What was the predecessor to the TTB?", a: "The Bureau of Alcohol, Tobacco and Firearms (ATF)." },
+                { q: "Can a winery in Oregon make wine from Sta. Rita Hills grapes and label it 'Sta. Rita Hills'?", a: "No, the wine must be fully finished within the state where the appellation is located (California)." }
+            ],
+            gastronome: [
+                { q: "What is the most famous culinary tradition of the Central Coast?", a: "Santa Maria-Style Barbecue." },
+                { q: "What is the signature cut of beef used in Santa Maria-Style Barbecue?", a: "Tri-tip." },
+                { q: "What is the traditional wood fuel used for Santa Maria-Style Barbecue?", a: "Native coast live oak, known locally as 'red oak'." },
+                { q: "What is a 'pinquito bean'?", a: "A small, pink-colored heirloom bean indigenous to the Santa Maria Valley, and an essential side dish for its barbecue." },
+                { q: "What is a classic wine pairing for Santa Maria-Style Barbecue?", a: "A bold local red wine, such as Syrah, Zinfandel, or Cabernet Sauvignon." },
+                { q: "What is 'Cioppino'?", a: "A hearty, tomato-based fish stew with roots in the Italian-American fishing communities, featuring a mix of the day's catch." },
+                { q: "What is a classic wine pairing for fresh Monterey Bay seafood like grilled fish or clam chowder?", a: "A crisp, high-acid white wine, such as Sauvignon Blanc, Albariño, or unoaked Chardonnay." },
+                { q: "What is Monterey Jack?", a: "A mild white cheese that originated in Monterey and is now a staple in Californian cuisine." },
+                { q: "What is a 'sand dab'?", a: "A local flatfish found in Monterey Bay." },
+                { q: "What local delicacy is Santa Barbara particularly famous for?", a: "Sweet, delicate spot prawns." },
+                { q: "What world-famous salad dressing was invented in the Santa Ynez Valley?", a: "Hidden Valley Ranch dressing." },
+                { q: "What is the 'Paso Robles Distillery Trail'?", a: "A collection of craft distilleries in and around Paso Robles, producing a wide range of spirits." },
+                { q: "Which pioneering craft brewery, famous for its West Coast IPAs, is located in Paso Robles?", a: "Firestone Walker Brewing Company." },
+                { q: "What is 'saignée' and how is it used by a distillery like Re:Find?", a: "It is free-run juice bled from a red wine fermentation. Re:Find distills this byproduct into spirits like gin and vodka." },
+                { q: "Which brewery, operating since 1998, is a cornerstone of the San Luis Obispo craft beer scene?", a: "Central Coast Brewing." },
+                { q: "What are the three essential accompaniments to tri-tip in a traditional Santa Maria barbecue meal?", a: "Pinquito beans, fresh salsa, and grilled garlic bread." },
+                { q: "The Santa Maria Valley Chamber of Commerce holds a copyright for what?", a: "The official, complete menu for Santa Maria-style barbecue." },
+                { q: "Where would you typically find Clam Chowder served in a Sourdough Bread Bowl?", a: "At restaurants along Monterey's Fisherman's Wharf and Cannery Row." },
+                { q: "The Santa Maria Valley is a leading agricultural producer of which fruit?", a: "Strawberries." },
+                { q: "Besides wineries, what other artisanal food businesses are growing in the San Luis Obispo area?", a: "Artisan cheesemakers, like Central Coast Creamery." },
+                { q: "Who were the 'rancheros' and 'vaqueros' who originated Santa Maria-style barbecue?", a: "The ranch owners and their cowboys in the mid-19th century." },
+                { q: "The smoky notes of Santa Maria barbecue echo the flavor of which native tree?", a: "The red oak (Quercus agrifolia)." },
+                { q: "The saline minerality of a coastal Chardonnay mirrors the fresh brine of what local seafood?", a: "Oysters from the Pacific." },
+                { q: "What is the key flavor difference between Santa Maria-style BBQ and Texas BBQ?", a: "Santa Maria style is grilled over hot coals with a dry rub, whereas Texas style is typically slow-smoked and often sauced." },
+                { q: "Which brewery is a well-known part of the Santa Barbara County beer culture?", a: "Figueroa Mountain Brewery." },
+                { q: "What is the simple, traditional dry rub for tri-tip?", a: "Salt, black pepper, and garlic salt." },
+                { q: "The region's gastronomy is described as a holistic 'taste of place' due to the synergy between its food, beverages, and what?", a: "The local environment (soil, climate, native flora)." },
+                { q: "Who was Steve Henson?", a: "The creator of Hidden Valley Ranch dressing, which he developed at a dude ranch in the Santa Ynez Valley." },
+                { q: "What is the historical origin of Cioppino?", a: "It was created by Italian-American fishermen in California to use up the day's catch." },
+                { q: "Tin City in Paso Robles is a well-known hub for what?", a: "Craft breweries, wineries, and distilleries." }
+            ],
+            critic: [
+                { q: "Which producer is considered the 'pinnacle' of modern, powerful Rhône-style blends in Paso Robles?", a: "Saxum Vineyards." },
+                { q: "Which Paso Robles producer is the benchmark for traditional, Châteauneuf-du-Pape-inspired viticulture?", a: "Tablas Creek Vineyard." },
+                { q: "Which producer's enigmatic, artistic Rhône-style wines command some of the highest prices for any American wine?", a: "Sine Qua Non." },
+                { q: "Which producer's 'Monte Bello' is an iconic, long-lived Cabernet Sauvignon from the Santa Cruz Mountains?", a: "Ridge Vineyards." },
+                { q: "Which producer, founded by Josh Jensen, is a benchmark for American Pinot Noir from limestone soils?", a: "Calera Wine Company." },
+                { q: "Which 'Rising Star', founded by a former Sine Qua Non assistant, produces powerful Syrah blends?", a: "Andremily." },
+                { q: "Which 'Rising Star' specializes in elegant, terroir-driven, cool-climate Chardonnay and Pinot Noir from the Sta. Rita Hills?", a: "Tyler Winery." },
+                { q: "What is the general character of the 2021 vintage?", a: "Excellent: balanced, long, and cool, with great energy, depth, and aging potential." },
+                { q: "What is the general character of the 2022 vintage?", a: "Good but challenging: hot, dry, and early due to a severe heatwave, resulting in concentrated but variable wines." },
+                { q: "What is the general character of the 2023 vintage?", a: "Challenging: cool, wet, and late, with historic mildew pressure, resulting in lighter-bodied, high-acid wines." },
+                { q: "What major issue complicated the 2020 vintage?", a: "Widespread wildfires and smoke taint, especially impacting red wines in the Santa Lucia Highlands and Santa Cruz Mountains." },
+                { q: "What is the 'Bien Nacido Estate'?", a: "Considered the 'grand cru' vineyard of the Santa Maria Valley, whose grapes are sought by top producers throughout California." },
+                { q: "Which producer is considered a 'Value Champion' and is a large, family-owned winery with major holdings in Paso Robles and Monterey?", a: "J. Lohr Vineyards & Wines." },
+                { q: "Who is the founder of Saxum Vineyards and a key figure in modern Paso Robles?", a: "Justin Smith." },
+                { q: "Which historic Santa Cruz Mountains estate is known for exceptional, age-worthy Chardonnay and Pinot Noir, alongside Ridge?", a: "Mount Eden Vineyards." },
+                { q: "Which 'Iconic Producer' has a 'cult' following for its estate Pinot Noir from the Santa Lucia Highlands?", a: "Pisoni Vineyards." },
+                { q: "What is the general character of the 2019 vintage?", a: "Excellent: a classic, cool-climate vintage producing elegant, perfumed, and beautifully balanced wines." },
+                { q: "What is the general character of the 2018 vintage?", a: "Excellent: a moderate, even growing season that produced wines with superb balance of ripe fruit and freshness." },
+                { q: "Which Paso Robles pioneer's winery is known for consistent quality and value, especially in Cabernet Sauvignon and Syrah?", a: "Eberle Winery." },
+                { q: "Which producer is a benchmark for sustainably-farmed Pinot Noir and Chardonnay from the Edna Valley?", a: "Tolosa Winery." },
+                { q: "The Central Coast's basis for prestige is described as a 'hybrid model.' What does this mean?", a: "A wine's reputation can come from either a revered parcel of land (terroir) or from the vision and skill of an iconic producer." },
+                { q: "Which producer is the most famous example of the 'producer-as-brand' model?", a: "Sine Qua Non." },
+                { q: "Which producer is the most famous example of a 'terroir-driven quest'?", a: "Calera Wine Company." },
+                { q: "What is the general character of the 2011 vintage?", a: "Challenging: very cool and wet, where the best wines are elegant and high-acid, but some struggled to ripen." },
+                { q: "What is the general character of the 2010 vintage?", a: "Excellent: a cool, late-ripening 'classic' vintage that produced structured, savory, age-worthy wines." },
+                { q: "Which 'Rising Star' producer from Paso Robles is now under the same ownership as Saxum?", a: "Booker Vineyard." },
+                { q: "Which producer was an early champion of Viognier and Syrah in the Edna Valley?", a: "Alban Vineyards." },
+                { q: "Who were the two pioneers behind the historic Sanford & Benedict Vineyard?", a: "Richard Sanford and Michael Benedict." },
+                { q: "The critical consensus on the Central Coast is that it is a collection of what?", a: "World-class micro-regions, each with its own benchmarks and styles." },
+                { q: "What is a 'classic' Central Coast wine?", a: "A wine that expresses the tension between its cool maritime climate and abundant California sunshine, showing a palpable sense of place." }
+            ]
+        };
+
+        const mainMenu = document.getElementById('main-menu');
+        const gameScreen = document.getElementById('game-screen');
+        const modalContainer = document.getElementById('modal-container');
+        const modalContentWrapper = document.getElementById('modal-content-wrapper');
+        const aiSettingsBtn = document.getElementById('ai-settings-btn');
+
+        let currentModule;
+        let currentQuestionIndex;
+        let score;
+        let questions = [];
+        let userTimeline = [];
+        let historianAvailableEvents = [];
+        let flashcardDeck = [];
+        let currentFlashcardIndex = 0;
+        let userApiKey = localStorage.getItem('geminiApiKey') || '';
+
+        // --- Event Listeners ---
+        document.querySelectorAll('.module-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const module = button.dataset.module;
+                if (module === 'flashcard') {
+                    showFlashcardTopicSelection();
+                } else {
+                    showInstructionalModal(module);
+                }
+            });
+        });
+
+        aiSettingsBtn.addEventListener('click', showAiSettingsModal);
+    	
+        // --- Modal Functions ---
+        function showModal(content) {
+            modalContentWrapper.innerHTML = content;
+            modalContainer.classList.remove('hidden');
+        }
+
+        function hideModal() {
+            modalContainer.classList.add('hidden');
+            modalContentWrapper.innerHTML = '';
+        }
+    	
+        function showWelcomeModal() {
+            if (sessionStorage.getItem('welcomed')) return;
+            const content = `
+                <div class="p-6">
+                    <h2 class="text-2xl font-bold mb-4 text-purple-400">Welcome to the Gauntlet!</h2>
+                    <p class="mb-4 text-gray-300">This is "Central Coast California: A Wine Master's Challenge," an interactive study game designed for advanced wine students.</p>
+                    <p class="mb-6 text-gray-300">Test your knowledge across history, terroir, grapes, law, and more. All questions are derived from a comprehensive research document on the region. Good luck!</p>
+                    <button onclick="closeWelcomeModal()" class="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded">Begin</button>
+                </div>
+            `;
+            showModal(content);
+        }
+
+        function closeWelcomeModal() {
+            sessionStorage.setItem('welcomed', 'true');
+            hideModal();
+        }
+
+        function showInstructionalModal(module) {
+            currentModule = module;
+            const moduleData = gameData[module];
+            const content = `
+                <div class="p-6">
+                    <h2 class="text-2xl font-bold mb-4 text-purple-400">${moduleData.title}</h2>
+                    <p class="mb-6 text-gray-300">${moduleData.instructions}</p>
+                    <button onclick="startGame()" class="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded">Start Challenge</button>
+                </div>
+            `;
+            showModal(content);
+        }
+
+        function showEndGameModal() {
+            const moduleData = gameData[currentModule];
+            const content = `
+                <div class="p-6 text-center">
+                    <h2 class="text-2xl font-bold mb-4 text-purple-400">Module Complete!</h2>
+                    <p class="text-lg mb-2 text-gray-300">You completed "${moduleData.title}".</p>
+                    <p class="text-4xl font-bold mb-6">Score: ${score} / ${questions.length}</p>
+                    <div class="flex space-x-4">
+                        <button onclick="startGame()" class="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded">Keep Going</button>
+                        <button onclick="returnToMenu()" class="w-full bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded">Main Menu</button>
+                    </div>
+                </div>
+            `;
+            showModal(content);
+        }
+
+        function showAiSettingsModal() {
+            const content = `
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-bold text-purple-400">AI Settings</h2>
+                        <button onclick="hideModal()" class="text-gray-400 hover:text-white">&times;</button>
+                    </div>
+                    <p class="mb-4 text-gray-300">To use the AI-powered features, please enter your Google AI Studio API key. You can get a key at <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-purple-400 hover:underline">aistudio.google.com/app/apikey</a>.</p>
+                    <p class="text-sm text-yellow-400 mb-4">Security Reminder: Treat your API key like a password. It is saved in your browser's local storage for convenience but is not transmitted anywhere else.</p>
+                    <div class="mb-4">
+                        <label for="api-key-input" class="block text-sm font-medium text-gray-300 mb-1">Google AI API Key</label>
+                        <input type="password" id="api-key-input" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white" value="${userApiKey}">
+                    </div>
+                    <button onclick="saveApiKey()" class="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded">Save and Close</button>
+                </div>
+            `;
+            showModal(content);
+        }
+    	
+        function saveApiKey() {
+            userApiKey = document.getElementById('api-key-input').value;
+            localStorage.setItem('geminiApiKey', userApiKey);
+            hideModal();
+        }
+
+        // --- Game Flow ---
+        function startGame() {
+            hideModal();
+            mainMenu.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            score = 0;
+            currentQuestionIndex = 0;
+
+            if (currentModule === 'historian') {
+                questions = shuffleArray([...gameData.historian.questions]);
+                loadHistorianQuestion();
+            } else {
+                const allModuleQuestions = [...gameData[currentModule].questions];
+                const correctLog = JSON.parse(localStorage.getItem('correctlyAnsweredQuestions')) || {};
+                const correctQuestionsForModule = correctLog[currentModule] || [];
+
+                let availableQuestions = allModuleQuestions.filter(q => !correctQuestionsForModule.includes(q.q));
+
+                if (availableQuestions.length === 0 && allModuleQuestions.length > 0) {
+                    const masteryContent = `
+                        <div class="p-6 text-center">
+                            <h2 class="text-2xl font-bold mb-4 text-green-400">Module Mastered!</h2>
+                            <p class="mb-4 text-gray-300">Congratulations! You've correctly answered all questions in this module. Your progress will be reset so you can continue to sharpen your knowledge.</p>
+                            <button onclick="resetAndStartGame()" class="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded">Play Again</button>
+                        </div>
+                    `;
+                    showModal(masteryContent);
+                    return; 
+                }
+            	
+                questions = shuffleArray(availableQuestions).slice(0, 10);
+                loadQuestion();
+            }
+        }
+
+        function resetAndStartGame() {
+            let correctLog = JSON.parse(localStorage.getItem('correctlyAnsweredQuestions')) || {};
+            correctLog[currentModule] = [];
+            localStorage.setItem('correctlyAnsweredQuestions', JSON.stringify(correctLog));
+            startGame();
+        }
+
+        function returnToMenu() {
+            hideModal();
+            gameScreen.classList.add('hidden');
+            mainMenu.classList.remove('hidden');
+            gameScreen.innerHTML = '';
+            checkGlobalMastery();
+        }
+
+        // --- Multiple Choice Logic ---
+        function loadQuestion() {
+            if (questions.length === 0 || currentQuestionIndex >= questions.length) {
+                showEndGameModal();
+                return;
+            }
+
+            const q = questions[currentQuestionIndex];
+            const options = shuffleArray([q.a, ...q.o]);
+        	
+            gameScreen.innerHTML = `
+                <div class="w-full max-w-3xl">
+                    <div class="flex justify-between items-center mb-2">
+                        <button onclick="returnToMenu()" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-1 px-3 rounded text-sm">← Menu</button>
+                        <p class="text-right text-gray-400">${currentQuestionIndex + 1} / ${questions.length} | Score: ${score}</p>
+                    </div>
+                    <div class="bg-gray-800 p-8 rounded-lg">
+                        <p class="text-xl md:text-2xl font-medium mb-6">${q.q}</p>
+                        <div class="space-y-4">
+                            ${options.map(option => `
+                                <button class="answer-btn block w-full text-left bg-gray-700 p-4 rounded-lg hover:bg-purple-700 transition-colors duration-200" onclick="checkAnswer('${option.replace(/'/g, "\\'")}')">
+                                    ${option}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div id="feedback-container" class="mt-6"></div>
+                    </div>
+                </div>
+            `;
+        }
+    	
+        function nextQuestion() {
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+    	
+        function generateAiButtonHtml(question, isCorrect) {
+            if (!question.subjectType || !question.subjectName) {
+                return '';
+            }
+        	
+            let buttonText = isCorrect ? `➡️ Dive Deeper on ${question.subjectName}` : `💡 Learn More about ${question.subjectName}`;
+            if (question.subjectType === 'dish' || question.subjectType === 'wine_pairing') {
+                buttonText = isCorrect ? `➡️ Explain the Pairing for ${question.subjectName}` : `💡 Learn about Pairing with ${question.subjectName}`;
+            }
+
+            return `<button onclick="handleAiRequest('${question.subjectType}', '${question.subjectName.replace(/'/g, "\\'")}')" class="mt-4 bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 px-4 rounded text-sm">${buttonText}</button>`;
+        }
+
+        function checkAnswer(selectedOption) {
+            const q = questions[currentQuestionIndex];
+            const isCorrect = selectedOption === q.a;
+            const feedbackContainer = document.getElementById('feedback-container');
+        	
+            let feedbackHtml = '';
+            if (isCorrect) {
+                score++;
+                const questionText = q.q;
+                let correctLog = JSON.parse(localStorage.getItem('correctlyAnsweredQuestions')) || {};
+                if (!correctLog[currentModule]) {
+                    correctLog[currentModule] = [];
+                }
+                if (!correctLog[currentModule].includes(questionText)) {
+                    correctLog[currentModule].push(questionText);
+                }
+                localStorage.setItem('correctlyAnsweredQuestions', JSON.stringify(correctLog));
+
+                feedbackHtml = `<div class="p-4 rounded-lg bg-green-900 border border-green-700">
+                                    <p class="font-bold text-green-300">Correct!</p>
+                                    <p class="text-green-400">${q.a}</p>
+                                    ${generateAiButtonHtml(q, true)}
+                                </div>`;
+            } else {
+                feedbackHtml = `<div class="p-4 rounded-lg bg-red-900 border border-red-700">
+                                    <p class="font-bold text-red-300">Incorrect.</p>
+                                    <p class="text-red-400">The correct answer was: ${q.a}</p>
+                                    ${generateAiButtonHtml(q, false)}
+                                </div>`;
+            }
+
+            feedbackContainer.innerHTML = feedbackHtml;
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.disabled = true;
+                if(btn.innerText === q.a) {
+                    btn.classList.remove('hover:bg-purple-700');
+                    btn.classList.add('bg-green-700');
+                }
+            });
+            feedbackContainer.innerHTML += `<button onclick="nextQuestion()" class="mt-4 w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded">Continue</button>`;
+        }
+    	
+        // --- Historian's Scroll Logic ---
+        function loadHistorianQuestion() {
+            if (currentQuestionIndex >= questions.length) {
+                showEndGameModal();
+                return;
+            }
+
+            const q = questions[currentQuestionIndex];
+            userTimeline = [];
+        	
+            const eventsWithIds = q.events.map((event, index) => ({ ...event, id: `${currentQuestionIndex}-${index}` }));
+            historianAvailableEvents = shuffleArray(eventsWithIds);
+
+            gameScreen.innerHTML = `
+                <div class="w-full max-w-4xl">
+                    <div class="flex justify-between items-center mb-2">
+                        <button onclick="returnToMenu()" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-1 px-3 rounded text-sm">← Menu</button>
+                        <p class="text-center text-gray-400">Question ${currentQuestionIndex + 1} / ${questions.length} | Score: ${score}</p>
+                    </div>
+                    <div class="bg-gray-800 p-6 rounded-lg">
+                        <p class="text-xl text-center font-medium mb-6">${q.question}</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h3 class="font-bold text-lg mb-2 text-purple-400 text-center">Available Events</h3>
+                                <div id="available-events" class="space-y-2">
+                                    ${historianAvailableEvents.map(event => `
+                                        <button data-id="${event.id}" class="timeline-item w-full text-left bg-gray-700 p-3 rounded hover:bg-purple-800 transition-colors duration-200">
+                                            ${event.text}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg mb-2 text-purple-400 text-center">Your Timeline (Earliest to Latest)</h3>
+                                <div id="user-timeline" class="space-y-2 bg-gray-900 p-3 rounded-lg min-h-[200px]"></div>
+                            </div>
+                        </div>
+                        <div class="text-center mt-6">
+                            <button id="submit-timeline" class="bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 px-8 rounded-lg" onclick="checkTimeline()">Submit</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        	
+            document.querySelectorAll('#available-events .timeline-item').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const eventId = e.currentTarget.dataset.id;
+                    const event = historianAvailableEvents.find(ev => ev.id === eventId);
+                    if (event && !userTimeline.some(e => e.id === event.id)) {
+                        userTimeline.push(event);
+                        e.currentTarget.classList.add('selected', 'opacity-50', 'cursor-not-allowed');
+                        e.currentTarget.disabled = true;
+                        renderUserTimeline();
+                    }
+                });
+            });
+        }
+    	
+        function renderUserTimeline() {
+            const timelineContainer = document.getElementById('user-timeline');
+            timelineContainer.innerHTML = userTimeline.map((event, index) => `
+                <div class="bg-purple-900 p-3 rounded flex items-center justify-between">
+                    <span>${index + 1}. ${event.text}</span>
+                    <button class="text-red-400 hover:text-red-200 font-bold" onclick="removeFromTimeline('${event.id}')">&times;</button>
+                </div>
+            `).join('');
+        }
+
+        function removeFromTimeline(eventId) {
+            const indexToRemove = userTimeline.findIndex(event => event.id === eventId);
+
+            if (indexToRemove > -1) {
+                userTimeline.splice(indexToRemove, 1);
+                const buttonToReEnable = document.querySelector(`#available-events .timeline-item[data-id="${eventId}"]`);
+                if (buttonToReEnable) {
+                    buttonToReEnable.disabled = false;
+                    buttonToReEnable.classList.remove('selected', 'opacity-50', 'cursor-not-allowed');
+                }
+                renderUserTimeline();
+            }
+        }
+
+        function checkTimeline() {
+            const q = questions[currentQuestionIndex];
+            const correctTimeline = [...q.events].sort((a, b) => a.date - b.date);
+            let isCompletelyCorrect = userTimeline.length === correctTimeline.length;
+        	
+            if (isCompletelyCorrect) {
+                for (let i = 0; i < correctTimeline.length; i++) {
+                    if (userTimeline[i].text !== correctTimeline[i].text) {
+                        isCompletelyCorrect = false;
+                        break;
+                    }
+                }
+            }
+        	
+            if(isCompletelyCorrect) {
+                score++;
+            }
+
+            const userTimelineHtml = userTimeline.map((event, i) => {
+                const isEventInCorrectPosition = correctTimeline[i] && correctTimeline[i].text === event.text;
+                const borderColor = isEventInCorrectPosition ? 'border-green-500' : 'border-red-500';
+                return `<li class="p-2 bg-gray-700 rounded border-2 ${borderColor}">${event.text}</li>`;
+            }).join('');
+
+            const correctTimelineHtml = correctTimeline.map(e => {
+                const dateStr = String(e.date);
+                const year = dateStr.length > 4 ? dateStr.substring(0, 4) : dateStr; // Simple way to handle YYYYMMDD dates
+                return `<li class="p-2 bg-gray-700 rounded border-2 border-green-500">${e.text} <span class="text-gray-400 text-sm">(${year})</span></li>`;
+            }).join('');
+
+            const feedbackContent = `
+                <div class="p-6">
+                    <h2 class="text-2xl font-bold mb-4 ${isCompletelyCorrect ? 'text-green-400' : 'text-yellow-400'}">${isCompletelyCorrect ? 'Perfect!' : 'Review Your Timeline'}</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="font-bold text-lg mb-2 text-purple-400">Your Timeline</h3>
+                            <ol class="list-decimal list-inside space-y-2">
+                                ${userTimelineHtml}
+                            </ol>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg mb-2 text-purple-400">Correct Timeline</h3>
+                            <ol class="list-decimal list-inside space-y-2">
+                                ${correctTimelineHtml}
+                            </ol>
+                        </div>
+                    </div>
+                    <button onclick="nextHistorianQuestion()" class="mt-6 w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded">Continue</button>
+                </div>
+            `;
+            showModal(feedbackContent);
+        }
+
+        function nextHistorianQuestion() {
+            hideModal();
+            currentQuestionIndex++;
+            loadHistorianQuestion();
+        }
+
+        // --- Mastery Logic ---
+        function checkGlobalMastery() {
+            if (sessionStorage.getItem('globalMasteryAcknowledged')) {
+                return;
+            }
+
+            const modulesToMaster = ['terroir', 'ampelographer', 'lawmaker', 'gastronome', 'critic'];
+            const correctLog = JSON.parse(localStorage.getItem('correctlyAnsweredQuestions')) || {};
+        	
+            let allMastered = true;
+            for (const module of modulesToMaster) {
+                const totalQuestions = gameData[module].questions.length;
+                const correctlyAnswered = (correctLog[module] || []).length;
+                if (correctlyAnswered < totalQuestions) {
+                    allMastered = false;
+                    break;
+                }
+            }
+
+            if (allMastered) {
+                showGlobalMasteryModal();
+            }
+        }
+
+        function showGlobalMasteryModal() {
+            const content = `
+                <div class="p-6 text-center">
+                    <h2 class="text-2xl font-bold mb-4 text-purple-400">Congratulations, Wine Master!</h2>
+                    <p class="mb-4 text-gray-300">You have demonstrated exceptional knowledge by correctly answering every question across all core modules. You have truly mastered Central Coast California!</p>
+                    <p class="mb-6 text-gray-300">To keep your expertise sharp, continue to practice with the <strong>Flashcard Study</strong> decks.</p>
+                    <button onclick="closeGlobalMasteryModal()" class="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded">Continue</button>
+                </div>
+            `;
+            showModal(content);
+        }
+
+        function closeGlobalMasteryModal() {
+            sessionStorage.setItem('globalMasteryAcknowledged', 'true');
+            hideModal();
+        }
+
+        // --- Flashcard Logic ---
+        function showFlashcardTopicSelection() {
+            const topics = Object.keys(flashcardData); // Use flashcardData keys
+            const content = `
+                <div class="p-6">
+                    <h2 class="text-2xl font-bold mb-4 text-purple-400">Build Your Flashcard Deck</h2>
+                    <p class="mb-6 text-gray-300">Select the topics you want to study. These decks cover the entire source document.</p>
+                    <div id="flashcard-topics" class="space-y-2 mb-4">
+                        ${topics.map(topic => `
+                            <label class="flex items-center bg-gray-700 p-3 rounded-lg hover:bg-gray-600 cursor-pointer">
+                                <input type="checkbox" class="form-checkbox h-5 w-5 text-purple-600 bg-gray-800 border-gray-600 rounded focus:ring-purple-500" data-topic="${topic}">
+                                <span class="ml-3 text-white">${gameData[topic].title}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <label class="flex items-center bg-gray-700 p-3 rounded-lg hover:bg-gray-600 cursor-pointer mb-6">
+                        <input type="checkbox" id="select-all-topics" class="form-checkbox h-5 w-5 text-purple-600 bg-gray-800 border-gray-600 rounded focus:ring-purple-500">
+                        <span class="ml-3 text-white font-bold">Select All</span>
+                    </label>
+                    <button onclick="startFlashcardSession()" class="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded">Start Studying</button>
+                </div>
+            `;
+            showModal(content);
+        	
+            document.getElementById('select-all-topics').addEventListener('change', (e) => {
+                document.querySelectorAll('#flashcard-topics input[type="checkbox"]').forEach(checkbox => {
+                    checkbox.checked = e.target.checked;
+                });
+            });
+        }
+
+        function startFlashcardSession() {
+            flashcardDeck = [];
+            const selectedTopics = Array.from(document.querySelectorAll('#flashcard-topics input:checked')).map(cb => cb.dataset.topic);
+
+            if (selectedTopics.length === 0) {
+                showModal(`<div class="p-6 text-center">
+                    <p class="text-lg text-yellow-400 mb-4">Please select at least one topic.</p>
+                    <button onclick="showFlashcardTopicSelection()" class="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded">Go Back</button>
+                </div>`);
+                return;
+            }
+
+            selectedTopics.forEach(topic => {
+                if (flashcardData[topic]) {
+                    flashcardDeck.push(...flashcardData[topic]);
+                }
+            });
+
+            flashcardDeck = shuffleArray(flashcardDeck);
+            currentFlashcardIndex = 0;
+            hideModal();
+            mainMenu.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            loadFlashcard();
+        }
+
+        function loadFlashcard() {
+            if (flashcardDeck.length === 0) {
+                gameScreen.innerHTML = `<div class="text-center">
+                    <p class="text-2xl mb-4">No topics selected.</p>
+                    <button onclick="returnToMenu()" class="bg-purple-700 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded">Main Menu</button>
+                </div>`;
+                return;
+            }
+            const card = flashcardDeck[currentFlashcardIndex];
+            gameScreen.innerHTML = `
+                <div class="w-full max-w-2xl flex flex-col items-center">
+                    <p class="text-gray-400 mb-4">${currentFlashcardIndex + 1} / ${flashcardDeck.length}</p>
+                    <div class="flashcard-container w-full h-80 mb-6">
+                        <div class="flashcard" onclick="this.classList.toggle('is-flipped')">
+                            <div class="flashcard-face flashcard-front text-2xl font-semibold text-center">${card.q}</div>
+                            <div class="flashcard-face flashcard-back text-xl text-center overflow-y-auto">${card.a}</div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between w-full">
+                        <button id="prev-card" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded">&larr; Previous</button>
+                        <button onclick="returnToMenu()" class="bg-red-700 hover:bg-red-600 text-white font-bold py-2 px-6 rounded">End Session</button>
+                        <button id="next-card" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded">Next &rarr;</button>
+                    </div>
+                </div>
+            `;
+        	
+            document.getElementById('prev-card').addEventListener('click', () => {
+                if (currentFlashcardIndex > 0) {
+                    currentFlashcardIndex--;
+                    loadFlashcard();
+                }
+            });
+            document.getElementById('next-card').addEventListener('click', () => {
+                if (currentFlashcardIndex < flashcardDeck.length - 1) {
+                    currentFlashcardIndex++;
+                    loadFlashcard();
+                }
+            });
+        }
+    	
+        // --- AI Integration ---
+        async function handleAiRequest(subjectType, subjectName) {
+            if (!userApiKey) {
+                showModal(`<div class="p-6 text-center">
+                    <h2 class="text-2xl font-bold mb-4 text-yellow-400">API Key Required</h2>
+                    <p class="mb-4 text-gray-300">Please set your Google AI API key in the 'AI Settings' on the main menu to use this feature.</p>
+                    <button onclick="hideModal()" class="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded">Close</button>
+                </div>`);
+                return;
+            }
+
+            let prompt;
+            let title;
+            const region = "Central Coast California";
+
+            switch (subjectType) {
+                case 'clone':
+                case 'grape':
+                case 'viticulture':
+                    title = `Ampelography Profile: ${subjectName}`;
+                    prompt = `You are a master ampelographer and wine educator with a specialization in ${region}. Your task is to profile the grape, clone, or viticultural topic: ${subjectName}. Your response must follow this strict pyramid of importance: 1. The subject's specific expression and role within ${region}. 2. Its general viticultural characteristics as they manifest in ${region}'s climate. 3. Its history within the region. Your entire response must be framed through the lens of ${region}. Synthesize information from authoritative sources, but always prioritize the context of ${region}. Structure your response with the following sections: Overview and History in ${region}, Viticultural Characteristics in ${region}, and Typical ${region} Wine Profile. Format the output in simple HTML.`;
+                    break;
+                case 'wine':
+                case 'producer':
+                case 'vintage':
+                case 'place':
+                case 'wine_style':
+                case 'critic':
+                    title = `Critic's Focus: ${subjectName}`;
+                    prompt = `You are a world-renowned wine critic specializing exclusively in the wines of ${region}. Your task is to write a professional profile for the following iconic ${region} topic: ${subjectName}. Your analysis must adhere to a strict pyramid of importance: 1) The specific subject's style or character. 2) The character of its specific appellation within ${region}. 3) The general characteristics of ${region}. Do not mention wines from other regions unless making a direct, essential stylistic comparison. Synthesize information from authoritative sources like Vinous, The Wine Advocate, and JancisRobinson.com, but ensure the final note is your own expert synthesis. Format in simple HTML.`;
+                    break;
+                case 'dish':
+                case 'wine_pairing':
+                case 'ingredient':
+                case 'gastronomy':
+                    title = `Gastronomic Focus: ${subjectName}`;
+                    prompt = `You are a master sommelier and food theorist specializing in the cuisine and wine of ${region}. Your task is to explain the classic dish, ingredient, or pairing: ${subjectName}. Your explanation must follow this strict pyramid of importance: 1. The specific characteristics of the subject as found in the region. 2. The typical profile of a ${region} wine that pairs with it. 3. The underlying gastronomic principles (complement, contrast, texture) that make the pairing successful within the context of ${region}'s culture. Synthesize information from expert sources, but frame your entire response within the context of ${region}. Format in simple HTML.`;
+                    break;
+                case 'beverage':
+                    title = `Beverage Profile: ${subjectName}`;
+                    prompt = `You are an expert on the spirits and beers of America, with a specialization in ${region}. Your task is to provide a detailed overview of ${subjectName}. Your response must follow this strict pyramid of importance: 1. How ${subjectName} is made and consumed specifically within ${region}. 2. Its key ingredients and typical flavor profile. 3. Its cultural significance in ${region}. Do not focus on wine pairings unless it is a key part of its consumption. Synthesize information from authoritative sources. Format in simple HTML.`;
+                    break;
+                default:
+                    title = `Expert Overview: ${subjectName}`;
+                    prompt = `You are a wine and food expert specializing in ${region}. Provide a concise and informative overview of the following topic: ${subjectName}, ensuring your response is strictly relevant to its context within ${region}. Format in simple HTML.`;
+            }
+        	
+            showModal(`<div class="p-6 text-center">
+                <h2 class="text-2xl font-bold mb-4 text-purple-400">Generating AI Response...</h2>
+                <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-white mx-auto"></div>
+                <p class="mt-4 text-gray-400">Please wait, contacting the master sommelier...</p>
+            </div>`);
+
+            try {
+                const chatHistory = [{ role: "user", parts: [{ text: prompt }] }];
+                const payload = { contents: chatHistory };
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${userApiKey}`;
+            	
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error.message || `API request failed with status ${response.status}`);
+                }
+
+                const result = await response.json();
+            	
+                if (result.candidates && result.candidates[0].content && result.candidates[0].content.parts[0]) {
+                    const text = result.candidates[0].content.parts[0].text;
+                    const aiContent = `
+                        <div class="p-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <h2 class="text-2xl font-bold text-purple-400">${title}</h2>
+                                <button onclick="hideModal()" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+                            </div>
+                            <div class="prose prose-invert prose-purple max-w-none">${text.replace(/\n/g, '<br>')}</div>
+                        </div>`;
+                    showModal(aiContent);
+                } else {
+                     throw new Error("Invalid response structure from API.");
+                }
+
+            } catch (error) {
+                console.error("AI Generation Error:", error);
+                const errorContent = `
+                    <div class="p-6">
+                        <h2 class="text-2xl font-bold mb-4 text-red-400">Error</h2>
+                        <p class="mb-4 text-gray-300">Could not generate AI response. Please check your API key and network connection.</p>
+                        <p class="text-sm text-gray-500 bg-gray-900 p-2 rounded">${error.message}</p>
+                        <button onclick="hideModal()" class="mt-4 w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded">Close</button>
+                    </div>`;
+                showModal(errorContent);
+            }
+        }
+
+        // --- Utility Functions ---
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // --- Initial Load ---
+        window.onload = showWelcomeModal;
+
+    </script>
+</body>
+</html>
